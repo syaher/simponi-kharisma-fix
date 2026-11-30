@@ -12,6 +12,8 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <!-- Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <!-- jsPDF Core -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <!-- jsPDF AutoTable -->
@@ -1435,35 +1437,25 @@
   color: #78350f;
 }
 
-    .modern-back-btn {
+    /* Back button */
+    .back-button {
       display: inline-flex;
       align-items: center;
-      gap: 0.6rem;
-      padding: 0.75rem 1.4rem;
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: #1e293b;
+      margin-bottom: 16px;
+      color: var(--primary);
+      cursor: pointer;
+      font-weight: 500;
       text-decoration: none;
-      border-radius: 14px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      border: 1.5px solid rgba(255, 255, 255, 0.95);
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.2s ease;
     }
-    .modern-back-btn:hover {
-      background: #ffffff;
-      color: #0284c7;
+
+    .back-button:hover {
+      color: var(--secondary);
       transform: translateX(-3px);
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
     }
-    .modern-back-btn .back-arrow {
-      font-size: 1.15rem;
-      transition: transform 0.2s ease;
-    }
-    .modern-back-btn:hover .back-arrow {
-      transform: translateX(-3px);
+
+    .back-button i {
+      margin-right: 8px;
     }
 
     .filter-section {
@@ -1482,11 +1474,9 @@
 <body>
 <div class="app-container py-4">
   <!-- Back Button -->
-  <div style="margin-bottom: 1.25rem;">
-    <a href="jindex.html" class="modern-back-btn">
-      <span class="back-arrow">←</span>
-      <span>Kembali ke Menu Utama</span>
-    </a>
+  <div class="back-button" onclick="window.location.href='jindex.html'">
+    <i class="material-icons">arrow_back</i>
+    <span>Kembali ke Menu Utama</span>
   </div>
 
   <div class="row g-4 flex-column flex-lg-column">
