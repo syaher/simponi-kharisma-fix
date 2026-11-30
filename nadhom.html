@@ -41,8 +41,15 @@
 
 body {
   margin: 0;
-  background-color: #f5f7fb;
   color: #333;
+  background: #edf2f9;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(130, 33, 68, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(194, 47, 101, 0.12) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(130, 33, 68, 0.10) 0px, transparent 50%),
+    radial-gradient(rgba(148, 163, 184, 0.12) 1.2px, transparent 1.2px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+  background-attachment: fixed;
 }
 
 .container {
@@ -51,22 +58,46 @@ body {
 }
 
 /* ==========================
-   HEADER
+   HEADER - Glassmorphism Harian
 ========================== */
-header {
-  text-align: center;
+.app-header, header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 20px;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, rgba(130, 33, 68, 0.95) 0%, rgba(194, 47, 101, 0.98) 100%);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 16px;
+  box-shadow: 0 10px 25px -4px rgba(130, 33, 68, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  color: white;
 }
 
-header h1 {
-  margin-bottom: 5px;
-  font-size: 1.8rem;
-  color: #1a73e8;
+.app-header .header-container, header .header-container {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
 }
 
-header p {
-  color: #666;
+.app-header h1, header h1 {
   margin: 0;
+  font-size: 1.4rem;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.app-header p, header p {
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.connection-status {
+  margin-top: 8px;
+  font-size: 0.9rem;
 }
 
 .connection-status {
@@ -78,16 +109,35 @@ header p {
    FORM INPUT - IMPROVED FOR MOBILE
 ========================== */
 .input-section {
-  background: #fff;
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
   padding: 20px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.06), 0 0 16px -3px var(--harian-glow), inset 0 1px 1px rgba(255, 255, 255, 0.9);
   margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.input-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 25%, var(--harian-light), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+}
+
+.input-section:hover::before {
+  opacity: 0.12;
 }
 
 .input-section h3 {
   margin-bottom: 15px;
-  color: #1a73e8;
+  color: var(--harian-primary-dark);
   font-size: 1.2rem;
 }
 
@@ -110,10 +160,17 @@ input[type="date"],
 select,
 textarea {
   width: 100%;
-  padding: 14px 12px;
-  border: 1px solid #cdd9ed;
-  border-radius: 8px;
-  font-size: 16px; /* Prevent zoom on iOS */
+  padding: 10px 14px 10px 38px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: #1e293b;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  outline: none;
+  height: auto;
+  min-height: 42px;oom on iOS */
   background: #fff;
   transition: all 0.3s ease;
   height: 48px; /* Consistent height */
@@ -149,58 +206,68 @@ button {
 }
 
 .btn-primary {
-  background-color: #1a73e8;
-  color: #fff;
+  background: linear-gradient(135deg, var(--harian-primary), var(--harian-light));
+  color: white;
+  box-shadow: 0 4px 12px rgba(130, 33, 68, 0.25);
 }
 
 .btn-primary:hover {
-  background-color: #1765c0;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(130, 33, 68, 0.35);
 }
 
 .btn-secondary {
-  background-color: #f1f3f5;
-  color: #333;
+  background: #ffffff;
+  color: var(--harian-primary-dark);
   margin-left: 5px;
+  border: 1.5px solid #cbd5e1;
 }
 
 .btn-secondary:hover {
-  background-color: #e2e6ea;
-}
+  background: #f8fafc;
+  border-color: var(--harian-border);
+  transform: translateY(-2px);}
 
 .btn-edit {
-  background-color: #4caf50;
-  color: #fff;
+  background: linear-gradient(135deg, #10b981, #047857);
+  color: white;
   font-size: 0.85rem;
-  border-radius: 6px;
-  padding: 10px 12px;
+  border-radius: 8px;
+  padding: 10px 14px;
   min-height: 40px;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
 }
 
 .btn-edit:hover {
-  background-color: #3c8c41;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
 }
 
 .btn-delete {
-  background-color: #f44336;
-  color: #fff;
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  color: white;
   font-size: 0.85rem;
-  border-radius: 6px;
-  padding: 10px 12px;
+  border-radius: 8px;
+  padding: 10px 14px;
   min-height: 40px;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
 }
 
 .btn-delete:hover {
-  background-color: #d32f2f;
-}
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);}
 
 /* ==========================
    TABEL DATA
 ========================== */
 .table-container {
-  background: #fff;
-  border-radius: 10px;
-  padding: 15px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1.5px solid var(--harian-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.05), 0 0 16px -3px var(--harian-glow);
   overflow-x: auto;
 }
 
@@ -211,14 +278,14 @@ table {
 }
 
 thead {
-  background-color: #1a73e8;
+  background: linear-gradient(135deg, var(--harian-primary), var(--harian-light));
   color: #fff;
 }
 
 th, td {
-  padding: 10px 8px;
+  padding: 12px 8px;
   text-align: left;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid rgba(130, 33, 68, 0.15);
 }
 
 th:first-child, td:first-child {
@@ -237,7 +304,13 @@ td {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border-radius: 12px;
+  border: 1px solid var(--harian-border);
+  box-shadow: 0 4px 12px -2px var(--harian-glow);
 }
 
 /* ==========================
@@ -328,22 +401,24 @@ td {
    TAMPILAN PER UNIT (GAYA EXCEL)
 ========================== */
 .unit-section {
-  margin-top: 28px;
-  border: 2px solid #1a73e8;
-  border-radius: 8px;
+  margin-top: 24px;
+  border: 2px solid var(--harian-border);
+  border-radius: 16px;
   overflow: hidden;
-  background: #fff;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.06), 0 0 16px -3px var(--harian-glow);
 }
 
-/* Header nama unit */
+/* Header nama unit - Harian */
 .unit-header {
-  background: #1a73e8;
+  background: linear-gradient(135deg, var(--harian-primary), var(--harian-light));
   color: #fff;
-  padding: 10px 14px;
+  padding: 12px 16px;
   font-weight: 600;
   font-size: 1.05rem;
-  border-bottom: 2px solid #1a73e8;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 /* Scroll horizontal */
@@ -357,19 +432,22 @@ td {
   width: 100%;
   border-collapse: collapse;
   min-width: 950px;
-  border: 1px solid #1a73e8;
+  border: 1.5px solid var(--harian-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
 }
 
-/* Header tabel elegan */
+/* Header tabel elegan - Harian */
 .data-table thead tr {
-  background: #d9e8ff;
-  color: #0d2b5e;
+  background: linear-gradient(135deg, var(--harian-primary), var(--harian-light));
+  color: #fff;
 }
 
 .data-table th,
 .data-table td {
-  padding: 8px 6px;
-  border: 1px solid #1a73e8;
+  padding: 10px 8px;
+  border: 1px solid var(--harian-border);
   vertical-align: middle;
 }
 
@@ -390,10 +468,10 @@ td {
   position: sticky;
   left: 0;
   z-index: 3;
-  max-width: 180px; /* 🔹 ubah sesuai panjang nama santri */
-  box-shadow: 2px 0 3px rgba(0, 0, 0, 0.08); /* bayangan lembut kanan */
-  border-right: 1.4px solid #1a73e8;
-  background-color: #fff; /* agar tidak transparan di atas kolom lain */
+  max-width: 180px;
+  box-shadow: 2px 0 3px rgba(130, 33, 68, 0.1);
+  border-right: 1.4px solid var(--harian-primary);
+  background-color: #fff;
 }
 
 /* Header kolom Nama Santri */
@@ -487,18 +565,20 @@ td {
 }
 
 .btn-sort {
-  background-color: #1a73e8;
+  background: linear-gradient(135deg, var(--harian-primary), var(--harian-light));
   color: #fff;
   border: none;
-  border-radius: 4px;
-  padding: 4px 8px;
+  border-radius: 8px;
+  padding: 6px 12px;
   font-size: 0.9rem;
   cursor: pointer;
   min-height: auto;
+  box-shadow: 0 4px 10px rgba(130, 33, 68, 0.25);
 }
 
 .btn-sort:hover {
-  background-color: #1765c0;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(130, 33, 68, 0.35);
 }
 
 /* ==========================
@@ -510,10 +590,9 @@ input[type="date"]:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: #1a73e8;
-  box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
-  transform: translateY(-1px);
-  transition: all 0.2s ease;
+  border-color: var(--harian-primary);
+  box-shadow: 0 0 0 3px rgba(130, 33, 68, 0.2);
+  background: #ffffff;
 }
 
 .notification-popup{
@@ -2099,14 +2178,17 @@ table tbody tr:hover {
 .
 /* ==== FILTER BAR COMPACT + SEJAJAR UNTUK SEMUA PERANGKAT ==== */
 .filter-bar {
-  background: #fff;
-  border-radius: 8px;
-  padding: 10px 12px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1.5px solid var(--harian-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.05), 0 0 12px -3px var(--harian-glow);
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .filter-group label {
