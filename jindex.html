@@ -840,6 +840,20 @@
       border: 1px solid #fde68a;
     }
 
+    .mutakhorijin-tag {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-left: 5px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
     .table-action-btn {
       display: inline-flex;
       align-items: center;
@@ -11113,7 +11127,6 @@ function renderPenasehatTable() {
         <th>Organisasi</th>
         <th>Pengajar</th>
         <th>Unit Ndalem</th>
-        <th>Mutakhorijin</th>
         <th>Masa Khidmah</th>
         <th>Kontak WhatsApp</th>
         ${userRole === "admin" ? '<th style="text-align:center; width:90px;">Aksi</th>' : ""}
@@ -11122,7 +11135,7 @@ function renderPenasehatTable() {
   `;
 
   if (penasehatFiltered.length === 0) {
-    const colCount = userRole === "admin" ? 10 : 9;
+    const colCount = userRole === "admin" ? 9 : 8;
     table.innerHTML = header + `
       <tbody>
         <tr>
@@ -11188,18 +11201,26 @@ function renderPenasehatTable() {
     const unitName = (p.referensi_unit_ndalem?.Nama_Unit || p.Kode_Unit) ? `<span class="badge-pill badge-blue">${escapeHtmlSafe(p.referensi_unit_ndalem?.Nama_Unit || p.Kode_Unit)}</span>` : "-";
     const statusPenasehat = p.Status_Penasehat ? `<span class="badge-pill badge-purple">${escapeHtmlSafe(p.Status_Penasehat)}</span>` : "-";
     const statusPengajar = p.Status_Pengajar ? `<span class="badge-pill badge-emerald">${escapeHtmlSafe(p.Status_Pengajar)}</span>` : "-";
-    const mutakhorijin = p.Mutakhorijin ? `<span class="badge-pill badge-slate">${escapeHtmlSafe(p.Mutakhorijin)}</span>` : "-";
     const masaBadge = `<span class="badge-pill badge-amber">📅 ${escapeHtmlSafe(masa)}</span>`;
+
+    // Sisipkan tahun mutakhorijin ke nama (contoh: "Bpk. Lukman Sahir '20")
+    let displayName = escapeHtmlSafe(p.Nama || "-");
+    if (p.Mutakhorijin) {
+      const match = String(p.Mutakhorijin).match(/\d{2,4}/);
+      if (match) {
+        const yr = match[0].length === 4 ? match[0].slice(-2) : match[0];
+        displayName += ` <span class="mutakhorijin-tag">'${escapeHtmlSafe(yr)}</span>`;
+      }
+    }
 
     rows += `
       <tr onclick="showPenasehatDetail(${p.id})" style="cursor:pointer;" title="Klik untuk lihat detail">
         <td style="text-align:center;"><span class="table-num-pill">${start + i + 1}</span></td>
         <td style="text-align:center;">${fotoCell}</td>
-        <td class="penasehat-name-cell"><strong>${escapeHtmlSafe(p.Nama || "-")}</strong></td>
+        <td class="penasehat-name-cell"><strong>${displayName}</strong></td>
         <td>${statusPenasehat}</td>
         <td>${statusPengajar}</td>
         <td>${unitName}</td>
-        <td>${mutakhorijin}</td>
         <td>${masaBadge}</td>
         <td>${hpLink}</td>
         ${aksi}
