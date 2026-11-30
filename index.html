@@ -4,12 +4,14 @@
   <meta charset="UTF-8">
   <title>Login - Simponi Kharisma</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
   <!-- Favicon utama -->
   <link rel="icon" type="image/png" href="icons/logo.png">
   <script src="https://cdn.jsdelivr.net/npm/idb@7/build/umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
   <!-- PWA manifest & meta -->
-  <meta name="theme-color" content="#2b6cb0">
+  <meta name="theme-color" content="#0a1229">
   <link rel="manifest" href="/manifest.json">
 
   <!-- Icons -->
@@ -21,375 +23,819 @@
   <meta name="apple-mobile-web-app-title" content="Simponi Kharisma">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, #1a73e8, #3f51b5);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: #080d1a;
+      min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      margin: 0;
-    }
-    .login-container {
-      background: rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(10px);
-      border-radius: 16px;
-      padding: 2rem;
-      width: 100%;
-      max-width: 340px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-      color: white;
-      text-align: center;
-      animation: fadeIn 0.8s ease-in-out;
-    }
-    @keyframes fadeIn {
-      from {opacity: 0; transform: translateY(-10px);}
-      to {opacity: 1; transform: translateY(0);}
-    }
-    .login-logo img { height: 80px; margin-bottom: 0.5rem; }
-    .login-logo h1 { font-size: 1.5rem; margin-bottom: 1rem; }
-
-    .login-form-group {
-      margin-bottom: 1rem;
-      text-align: left;
-      width: 100%;
+      overflow: hidden;
       position: relative;
+      padding: 1.25rem;
+    }
+
+    /* WebGL Background Canvas */
+    #webgl-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Ambient Pattern Overlay (Tech Dot Matrix) */
+    .ambient-overlay {
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Modern Glassmorphism Card Container */
+    .login-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 380px;
+      padding: 2.4rem 2rem 2rem;
+      border-radius: 24px;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 
+        0 25px 60px -15px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+        0 0 50px rgba(56, 189, 248, 0.12);
+      text-align: center;
+      color: #fff;
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.3s ease;
+      animation: cardEntrance 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes cardEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Glow Logo Wrapper */
+    .login-logo {
+      margin-bottom: 1.6rem;
+    }
+
+    .logo-glow-wrap {
+      position: relative;
+      display: inline-block;
+      width: 86px;
+      height: 86px;
+      margin-bottom: 0.8rem;
+    }
+
+    .logo-glow-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.45) 0%, rgba(99, 102, 241, 0.25) 50%, transparent 75%);
+      filter: blur(14px);
+      border-radius: 50%;
+      z-index: 0;
+      animation: pulseGlow 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(0.92); opacity: 0.6; }
+      100% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .logo-img {
+      position: relative;
+      z-index: 1;
+      width: 86px;
+      height: 86px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 16px rgba(0,0,0,0.4));
+    }
+
+    .portal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 0.5rem;
+    }
+
+    .portal-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+
+    .login-logo h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      background: linear-gradient(180deg, #ffffff 40%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.2rem;
+    }
+
+    .login-logo p {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    /* Form Fields */
+    .login-form-group {
+      margin-bottom: 1.15rem;
+      text-align: left;
     }
 
     .login-form-group label {
       display: block;
-      margin-bottom: 0.3rem;
-      font-size: 0.9rem;
-      color: #fff;
+      margin-bottom: 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #cbd5e1;
     }
 
-    .login-form-group input {
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: color 0.2s ease;
+    }
+
+    .input-wrapper:focus-within .input-icon {
+      color: #38bdf8;
+    }
+
+    .input-field {
       width: 100%;
-      padding: 0.75rem;
-      border: none;
-      border-radius: 8px;
-      font-size: 1rem;
-      box-sizing: border-box;
-      padding-right: 45px;
+      padding: 0.82rem 1rem 0.82rem 42px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      color: #fff;
+      font-family: inherit;
+      transition: all 0.22s ease;
+      outline: none;
+    }
+
+    .input-field::placeholder {
+      color: #64748b;
+    }
+
+    .input-field:focus {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+
+    .password-input {
+      padding-right: 44px;
     }
 
     .password-toggle {
       position: absolute;
-      right: 12px;
-      top: 38px;
+      right: 8px;
+      top: 50%;
       transform: translateY(-50%);
-      background: none;
+      background: transparent;
       border: none;
       cursor: pointer;
-      color: #666;
-      font-size: 18px;
-      padding: 4px;
-      width: 30px;
-      height: 30px;
+      color: #94a3b8;
+      padding: 6px;
+      border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 50%;
-      transition: background-color 0.2s;
+      transition: background 0.2s, color 0.2s;
     }
 
     .password-toggle:hover {
-      background-color: rgba(0, 0, 0, 0.1);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
     }
 
+    /* Modern Login Button */
     .login-btn {
       width: 100%;
-      padding: 0.8rem;
-      background: #ff9800;
-      border: none;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: bold;
-      color: white;
+      padding: 0.88rem;
+      margin-top: 0.5rem;
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 50%, #4f46e5 100%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: #ffffff;
       cursor: pointer;
-      transition: background 0.3s, transform 0.2s;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 18px rgba(37, 99, 235, 0.45);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
-    .login-btn:hover { background: #fb8c00; transform: translateY(-2px); }
-    .login-btn:active { transform: scale(0.97); }
 
+    .login-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: skewX(-20deg);
+      transition: 0.6s ease;
+    }
 
-	  /* Snackbar modern */
-	  .snackbar {
-		position: absolute;
-		left: 50%;
-		transform: translateX(-50%) translateY(20px);
-		bottom: -55px;
-		background: rgba(255, 255, 255, 0.18);
-		backdrop-filter: blur(8px);
-		border-radius: 12px;
-		padding: 10px 20px;
-		color: #fff;
-		font-size: 0.95rem;
-		font-weight: 500;
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		opacity: 0;
-		animation: slideUp 0.4s forwards;
-		box-shadow: 0 4px 16px rgba(0,0,0,0.3);
-		z-index: 999;
-		text-align: center;
-	  }
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 26px rgba(37, 99, 235, 0.6);
+      filter: brightness(1.06);
+    }
 
-	  .snackbar.success {
-		border-left: 4px solid #4caf50;
-	  }
-	  .snackbar.error {
-		border-left: 4px solid #f44336;
-	  }
+    .login-btn:hover::after {
+      left: 140%;
+    }
 
-	  .snackbar i {
-		font-size: 18px;
-	  }
+    .login-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
 
-	  @keyframes slideUp {
-		from {
-		  opacity: 0;
-		  transform: translateX(-50%) translateY(25px);
-		}
-		to {
-		  opacity: 1;
-		  transform: translateX(-50%) translateY(0);
-		}
-	  }
+    .login-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
 
-	  @keyframes slideDown {
-		from {
-		  opacity: 1;
-		  transform: translateX(-50%) translateY(0);
-		}
-		to {
-		  opacity: 0;
-		  transform: translateX(-50%) translateY(25px);
-		}
-	  }
+    /* Links Footer */
+    .login-links {
+      margin-top: 1.4rem;
+      font-size: 0.82rem;
+      color: #64748b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
 
-	  /* 🔹 Ukuran lebih kecil & proporsional di Android */
-	  @media (max-width: 480px) {
-		.snackbar {
-		  font-size: 0.85rem;
-		  padding: 8px 16px;
-		  bottom: -48px;
-		  border-radius: 10px;
-		}
-		.snackbar i {
-		  font-size: 16px;
-		}
-	  }
+    .login-links a {
+      color: #94a3b8;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
 
+    .login-links a:hover {
+      color: #38bdf8;
+      text-decoration: underline;
+    }
 
+    .login-links-divider {
+      color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Modern Frosted Glass Toast Notification */
+    .snackbar {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      bottom: -62px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 10px 20px;
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      animation: slideUpToast 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .snackbar.success {
+      border-left: 4px solid #10b981;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.25);
+    }
+
+    .snackbar.error {
+      border-left: 4px solid #ef4444;
+      box-shadow: 0 10px 25px rgba(239, 68, 68, 0.25);
+    }
+
+    @keyframes slideUpToast {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(25px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    @keyframes slideDownToast {
+      from {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateX(-50%) translateY(25px);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .login-container {
+        padding: 2rem 1.4rem 1.6rem;
+        border-radius: 20px;
+      }
+      .snackbar {
+        font-size: 0.82rem;
+        padding: 8px 16px;
+        bottom: -54px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="login-container">
+
+  <!-- WebGL Fluid Background -->
+  <canvas id="webgl-bg"></canvas>
+
+  <!-- Ambient Matrix Overlay -->
+  <div class="ambient-overlay"></div>
+
+  <!-- Login Card (Glassmorphism 3D) -->
+  <div class="login-container" id="loginCard">
     <div class="login-logo">
-	  <img src="icons/logo.png" alt="Logo Kharisma" width="85" height="100">
-	  <h1>Simponi Kharisma</h1>
-	</div>
+      <div class="logo-glow-wrap">
+        <img src="icons/logo.png" alt="Logo Kharisma" class="logo-img">
+      </div>
+      <div>
+        <span class="portal-badge">Internal Portal</span>
+      </div>
+      <h1>Simponi Kharisma</h1>
+      <p>Sistem Pengelolaan Data & Administrasi</p>
+    </div>
 
-		<form id="loginForm">
+    <form id="loginForm">
       <div class="login-form-group">
-        <label for="loginEmail">Email</label>
-        <input type="email" id="loginEmail" required placeholder="Masukkan email">
+        <label for="loginEmail">Email Akun</label>
+        <div class="input-wrapper">
+          <span class="input-icon">
+            <!-- Mail Icon -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="16" x="2" y="4" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </span>
+          <input type="email" id="loginEmail" class="input-field" required placeholder="nama@lembaga.id" autocomplete="email">
+        </div>
       </div>
+
       <div class="login-form-group">
-        <label for="loginPassword">Password</label>
-        <input type="password" id="loginPassword" required placeholder="Masukkan password">
-        <button type="button" id="togglePassword" class="password-toggle">👁️‍🗨️</button>
+        <label for="loginPassword">Kata Sandi</label>
+        <div class="input-wrapper">
+          <span class="input-icon">
+            <!-- Lock Icon -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </span>
+          <input type="password" id="loginPassword" class="input-field password-input" required placeholder="Masukkan kata sandi" autocomplete="current-password">
+          <button type="button" id="togglePassword" class="password-toggle" title="Tampilkan sandi" aria-label="Tampilkan sandi">
+            <!-- Eye Icon -->
+            <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
       </div>
+
       <button type="submit" class="login-btn" id="loginBtn">
-        <span id="loginBtnText">Login</span>
+        <span id="loginBtnText">Masuk ke Sistem</span>
       </button>
-    </form>  
+    </form>
 
-	<div style="margin-top:10px; text-align:center; font-size:14px;">
-  <a href="privacy.html">Kebijakan Privasi</a> | 
-  <a href="contact.html">Kontak</a>
-</div>
+    <div class="login-links">
+      <a href="privacy.html">Kebijakan Privasi</a>
+      <span class="login-links-divider">•</span>
+      <a href="contact.html">Bantuan & Kontak</a>
+    </div>
 
-    <!-- Notifikasi -->
-    <div class="alert error" id="alertError"></div>
-    <div class="alert success" id="alertSuccess"></div>
+    <!-- Alert placeholder -->
+    <div class="alert error" id="alertError" style="display:none;"></div>
+    <div class="alert success" id="alertSuccess" style="display:none;"></div>
   </div>
 
+  <!-- WebGL Shader Script + App Logic -->
   <script>
-	  const SUPABASE_URL = "https://oflkibeaesvwzdzyvdfy.supabase.co";
+    /* =====================================================
+       ✨ WebGL Fluid Ambient Shader (GPU Powered)
+       ===================================================== */
+    (function initWebGLBackground() {
+      const canvas = document.getElementById("webgl-bg");
+      const gl = canvas.getContext("webgl", { alpha: false, depth: false, antialias: false, powerPreference: "low-power" });
+      if (!gl) return;
+
+      const vertexShaderSource = `
+        attribute vec2 position;
+        void main() {
+          gl_Position = vec4(position, 0.0, 1.0);
+        }
+      `;
+
+      const fragmentShaderSource = `
+        precision mediump float;
+        uniform vec2 u_resolution;
+        uniform vec2 u_mouse;
+        uniform float u_time;
+
+        void main() {
+          vec2 st = gl_FragCoord.xy / u_resolution.xy;
+          st.x *= u_resolution.x / u_resolution.y;
+
+          vec2 mouse = u_mouse / u_resolution.xy;
+          mouse.x *= u_resolution.x / u_resolution.y;
+
+          float t = u_time * 0.22;
+
+          // Lingkaran orbs cahaya fluida
+          vec2 p1 = vec2(0.28 + 0.22 * sin(t * 0.65), 0.38 + 0.25 * cos(t * 0.85));
+          p1 += (mouse - p1) * 0.12;
+          float d1 = length(st - p1);
+
+          vec2 p2 = vec2(0.72 + 0.20 * cos(t * 0.75), 0.62 + 0.22 * sin(t * 0.55));
+          p2 += (mouse - p2) * 0.08;
+          float d2 = length(st - p2);
+
+          vec2 p3 = vec2(0.50 + 0.28 * sin(t * 0.45 + 1.2), 0.22 + 0.18 * cos(t * 0.65));
+          float d3 = length(st - p3);
+
+          // Palet Warna: Deep Navy, Saphire, Cyan, Indigo
+          vec3 bg = vec3(0.035, 0.055, 0.115);    // #090e1d
+          vec3 c1 = vec3(0.015, 0.520, 0.880);    // Cerulean Blue
+          vec3 c2 = vec3(0.380, 0.180, 0.840);    // Deep Purple
+          vec3 c3 = vec3(0.050, 0.720, 0.650);    // Emerald Teal
+
+          float g1 = smoothstep(0.85, 0.0, d1);
+          float g2 = smoothstep(0.92, 0.0, d2);
+          float g3 = smoothstep(0.78, 0.0, d3);
+
+          vec3 color = bg;
+          color += c1 * g1 * 0.75;
+          color += c2 * g2 * 0.62;
+          color += c3 * g3 * 0.40;
+
+          // Vignette halus di tepi layar
+          vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+          float vig = uv.x * uv.y * (1.0 - uv.x) * (1.0 - uv.y);
+          vig = clamp(pow(16.0 * vig, 0.22), 0.0, 1.0);
+          color *= (0.65 + 0.35 * vig);
+
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `;
+
+      function createShader(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        return shader;
+      }
+
+      const vs = createShader(gl.VERTEX_SHADER, vertexShaderSource);
+      const fs = createShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
+      const program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      gl.useProgram(program);
+
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+        -1, -1,
+         1, -1,
+        -1,  1,
+        -1,  1,
+         1, -1,
+         1,  1
+      ]), gl.STATIC_DRAW);
+
+      const posAttr = gl.getAttribLocation(program, "position");
+      gl.enableVertexAttribArray(posAttr);
+      gl.vertexAttribPointer(posAttr, 2, gl.FLOAT, false, 0, 0);
+
+      const uResolution = gl.getUniformLocation(program, "u_resolution");
+      const uMouse = gl.getUniformLocation(program, "u_mouse");
+      const uTime = gl.getUniformLocation(program, "u_time");
+
+      let width = 0, height = 0;
+      let mouseX = window.innerWidth * 0.5;
+      let mouseY = window.innerHeight * 0.5;
+      let targetMouseX = mouseX;
+      let targetMouseY = mouseY;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        width = Math.floor(window.innerWidth * dpr);
+        height = Math.floor(window.innerHeight * dpr);
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+          gl.viewport(0, 0, width, height);
+          gl.uniform2f(uResolution, width, height);
+        }
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      window.addEventListener("pointermove", (e) => {
+        targetMouseX = e.clientX * (canvas.width / window.innerWidth);
+        targetMouseY = (window.innerHeight - e.clientY) * (canvas.height / window.innerHeight);
+      });
+
+      let startTime = performance.now();
+      let isVisible = true;
+
+      document.addEventListener("visibilitychange", () => {
+        isVisible = !document.hidden;
+      });
+
+      function render(now) {
+        if (isVisible) {
+          mouseX += (targetMouseX - mouseX) * 0.05;
+          mouseY += (targetMouseY - mouseY) * 0.05;
+
+          gl.uniform2f(uMouse, mouseX, mouseY);
+          gl.uniform1f(uTime, (now - startTime) * 0.001);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+    })();
+
+    /* =====================================================
+       🧊 3D Glass Card Tilt Effect (Interactive)
+       ===================================================== */
+    (function initCardTilt() {
+      const card = document.getElementById('loginCard');
+      if (!card || !window.matchMedia('(hover: hover)').matches) return;
+
+      let isHovered = false;
+
+      card.addEventListener('mouseenter', () => { isHovered = true; });
+      card.addEventListener('mouseleave', () => {
+        isHovered = false;
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      });
+
+      card.addEventListener('mousemove', (e) => {
+        if (!isHovered) return;
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        const rotateX = (-y / (rect.height / 2)) * 5;
+        const rotateY = (x / (rect.width / 2)) * 5;
+        card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.01, 1.01, 1.01)`;
+      });
+    })();
+
+    /* =====================================================
+       🔐 Supabase & Authentication Flow
+       ===================================================== */
+    const SUPABASE_URL = "https://oflkibeaesvwzdzyvdfy.supabase.co";
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mbGtpYmVhZXN2d3pkenl2ZGZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ4NDIyOTQsImV4cCI6MjA3MDQxODI5NH0.MMcdx7g54R9kqFdfkDPP57gNPCnxGLKWHhexTAcJ2io";
-	  const { createClient } = supabase;
-	  const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
-	
-	  // IndexedDB untuk auth_session
-	  const dbPromise = idb.openDB("KharismaDB", 1, {
-	    upgrade(db) {
-	      if (!db.objectStoreNames.contains("auth_session")) {
-	        db.createObjectStore("auth_session", { keyPath: "id" });
-	      }
-	    }
-	  });
-	
-	  async function saveToDB(storeName, data) {
-	    const db = await dbPromise;
-	    data.forEach(item => db.put(storeName, item));
-	  }
-	  async function getFromDB(storeName) {
-	    const db = await dbPromise;
-	    return await db.getAll(storeName);
-	  }
-	
+    const { createClient } = supabase;
+    const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-	  function showAlert(type, message) {
-		// Hapus snackbar lama
-		const old = document.querySelector(".snackbar");
-		if (old) old.remove();
+    // IndexedDB untuk auth_session
+    const dbPromise = idb.openDB("KharismaDB", 1, {
+      upgrade(db) {
+        if (!db.objectStoreNames.contains("auth_session")) {
+          db.createObjectStore("auth_session", { keyPath: "id" });
+        }
+      }
+    });
 
-		// Buat snackbar baru
-		const snackbar = document.createElement("div");
-		snackbar.className = `snackbar ${type}`;
-		snackbar.innerHTML = `
-		  <i>${type === "success" ? "✅" : "⚠️"}</i>
-		  <span>${message}</span>
-		`;
+    async function saveToDB(storeName, data) {
+      const db = await dbPromise;
+      data.forEach(item => db.put(storeName, item));
+    }
+    async function getFromDB(storeName) {
+      const db = await dbPromise;
+      return await db.getAll(storeName);
+    }
 
-		// Tempatkan di bawah tombol login
-		const container = document.querySelector(".login-container");
-		container.style.position = "relative";
-		container.appendChild(snackbar);
+    function showAlert(type, message) {
+      const old = document.querySelector(".snackbar");
+      if (old) old.remove();
 
-		// Hilangkan otomatis setelah 3 detik
-		setTimeout(() => {
-		  snackbar.style.animation = "slideDown 0.4s forwards";
-		  setTimeout(() => snackbar.remove(), 400);
-		}, 3000);
-	  }
+      const snackbar = document.createElement("div");
+      snackbar.className = `snackbar ${type}`;
+      const icon = type === "success" 
+        ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
+        : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>`;
 
+      snackbar.innerHTML = `${icon}<span>${message}</span>`;
 
-	
-	  // Ambil role user dari tabel user_roles
-	  async function getUserRole(userId) {
-	    const { data, error } = await supabaseClient
-	      .from("user_roles")
-	      .select("role")
-	      .eq("user_id", userId)
-	      .single();
-	
-	    if (error || !data) {
-	      console.error("Gagal ambil role:", error);
-	      return "user"; // fallback default
-	    }
-	    return data.role;
-	  }
-	
-	  async function saveAuthSession(session) {
-	    if (session) await saveToDB("auth_session", [session]);
-	  }
-	
-	  // 🔹 cek session saat halaman dimuat
-	  async function checkSession() {
-	    try {
-	      const { data } = await supabaseClient.auth.getSession();
-	      if (data.session) {
-	        const role = await getUserRole(data.session.user.id);
-	        localStorage.setItem("userRole", role);
-	        window.location.href = "jindex.html";
-	        return;
-	      }
-	    } catch (err) {
-	      console.log("Supabase session tidak ada:", err);
-	    }
-	
-	    try {
-	      const offlineSession = await getFromDB("auth_session");
-	      if (offlineSession && offlineSession.length > 0) {
-	        const userId = offlineSession[0].user.id;
-	        const role = await getUserRole(userId);
-	        localStorage.setItem("userRole", role);
-	        console.log("Memakai session offline:", offlineSession[0].user.email);
-	        window.location.href = "jindex.html";
-	      }
-	    } catch (err) {
-	      console.log("IndexedDB auth_session kosong:", err);
-	    }
-	  }
-	
-	  // 🔹 login user
-	  async function handleLogin(email, password) {
-	    const loginBtn = document.getElementById("loginBtn");
-	    const loginBtnText = document.getElementById("loginBtnText");
-	    loginBtn.disabled = true;
-	    loginBtnText.innerHTML = "🔄 memproses...";
-	
-	    try {
-	      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-	      if (error) throw new Error("Email atau password salah");
-	
-	      const session = data.session;
-	      if (!session) throw new Error("Session tidak tersedia");
-	
-	      // Ambil user_id dari session
-	      const userId = session.user.id;
-	
-	      // Ambil role dari tabel user_roles
-	      const role = await getUserRole(userId);
-	
-	      // Simpan role ke localStorage
-	      localStorage.setItem("userRole", role);
-	
-	      // Simpan session offline
-	      await saveAuthSession(session);
-	
-	      showAlert("success", `Login berhasil sebagai ${role}!`);
-	      setTimeout(() => { window.location.href = "jindex.html"; }, 1000);
-	    } catch (error) {
-	      showAlert("error", error.message);
-	    } finally {
-	      loginBtn.disabled = false;
-	      loginBtnText.innerHTML = "Login";
-	    }
-	  }
-	
-	  function setupPasswordToggle() {
-	    const toggleButton = document.getElementById('togglePassword');
-	    const passwordInput = document.getElementById('loginPassword');
-	    toggleButton.addEventListener('click', function() {
-	      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-	      passwordInput.setAttribute('type', type);
-	      toggleButton.textContent = type === 'password' ? '👁️‍🗨️' : '👁️';
-	    });
-	  }
-	
-	  document.getElementById("loginForm").addEventListener("submit", function(e) {
-	    e.preventDefault();
-	    const email = document.getElementById("loginEmail").value;
-	    const password = document.getElementById("loginPassword").value;
-	    if (!email || !password) {
-	      showAlert("error", "Email dan password harus diisi");
-	      return;
-	    }
-	    handleLogin(email, password);
-	  });
-	
-	  document.addEventListener("DOMContentLoaded", () => {
-	    checkSession(); // langsung cek session
-	    setupPasswordToggle();
-	  });
-	
-	  if ('serviceWorker' in navigator) {
-	    window.addEventListener('load', () => {
-	      navigator.serviceWorker.register('/service-worker.js')
-	        .then(reg => console.log("SW registered:", reg.scope))
-	        .catch(err => console.error("SW registration failed:", err));
-	    });
-	  }
-	</script>
+      const container = document.querySelector(".login-container");
+      container.appendChild(snackbar);
+
+      setTimeout(() => {
+        snackbar.style.animation = "slideDownToast 0.4s forwards";
+        setTimeout(() => snackbar.remove(), 400);
+      }, 3200);
+    }
+
+    async function getUserRole(userId) {
+      const { data, error } = await supabaseClient
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .single();
+
+      if (error || !data) {
+        console.error("Gagal ambil role:", error);
+        return "user";
+      }
+      return data.role;
+    }
+
+    async function saveAuthSession(session) {
+      if (session) await saveToDB("auth_session", [session]);
+    }
+
+    async function checkSession() {
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        if (data.session) {
+          const role = await getUserRole(data.session.user.id);
+          localStorage.setItem("userRole", role);
+          window.location.href = "jindex.html";
+          return;
+        }
+      } catch (err) {
+        console.log("Supabase session tidak ada:", err);
+      }
+
+      try {
+        const offlineSession = await getFromDB("auth_session");
+        if (offlineSession && offlineSession.length > 0) {
+          const userId = offlineSession[0].user.id;
+          const role = await getUserRole(userId);
+          localStorage.setItem("userRole", role);
+          console.log("Memakai session offline:", offlineSession[0].user.email);
+          window.location.href = "jindex.html";
+        }
+      } catch (err) {
+        console.log("IndexedDB auth_session kosong:", err);
+      }
+    }
+
+    async function handleLogin(email, password) {
+      const loginBtn = document.getElementById("loginBtn");
+      const loginBtnText = document.getElementById("loginBtnText");
+      loginBtn.disabled = true;
+      loginBtnText.innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" style="animation:spin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
+        <span>Memverifikasi...</span>
+      `;
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw new Error("Email atau kata sandi tidak sesuai");
+
+        const session = data.session;
+        if (!session) throw new Error("Sesi login tidak tersedia");
+
+        const userId = session.user.id;
+        const role = await getUserRole(userId);
+
+        localStorage.setItem("userRole", role);
+        await saveAuthSession(session);
+
+        showAlert("success", `Login berhasil sebagai ${role}! Mengalihkan...`);
+        setTimeout(() => { window.location.href = "jindex.html"; }, 900);
+      } catch (error) {
+        showAlert("error", error.message);
+      } finally {
+        loginBtn.disabled = false;
+        loginBtnText.innerHTML = "Masuk ke Sistem";
+      }
+    }
+
+    function setupPasswordToggle() {
+      const toggleButton = document.getElementById('togglePassword');
+      const passwordInput = document.getElementById('loginPassword');
+      const eyeIcon = document.getElementById('eyeIcon');
+
+      toggleButton.addEventListener('click', function() {
+        const isPassword = passwordInput.getAttribute('type') === 'password';
+        passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+        
+        // Ganti icon SVG (Eye / Eye Off)
+        eyeIcon.innerHTML = isPassword 
+          ? `<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>`
+          : `<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>`;
+      });
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      if (!email || !password) {
+        showAlert("error", "Email dan kata sandi harus diisi");
+        return;
+      }
+      handleLogin(email, password);
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      checkSession();
+      setupPasswordToggle();
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/service-worker.js')
+          .then(reg => console.log("SW registered:", reg.scope))
+          .catch(err => console.error("SW registration failed:", err));
+      });
+    }
+  </script>
+
+  <style>
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+  </style>
 </body>
 </html>
-
-
