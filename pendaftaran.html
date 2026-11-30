@@ -2315,9 +2315,30 @@ window.onEdit = async function(id) {
     fotoPreview.classList.add("d-none");
   }
 
+  // 🔥 Otomatis buka form saat edit diklik
+  const formSection = document.getElementById("formSection");
+  const formWrapper = document.getElementById("formWrapper");
+  const toggleFormBtn = document.getElementById("toggleFormBtn");
+  const formTitle = document.querySelector("#formWrapper .card-header-modern h5");
+
+  if (formSection) formSection.style.display = "";
+  if (formWrapper) formWrapper.style.display = "block";
+  if (toggleFormBtn) {
+    toggleFormBtn.innerHTML = '<i class="bi bi-chevron-up"></i> Tutup Form';
+  }
+  if (formTitle) {
+    formTitle.innerHTML = '<i class="bi bi-pencil-square me-2"></i>Edit Data: ' + (data.Nama_Lengkap || '');
+  }
+
   submitBtn.textContent = 'Update Data';
   submitBtn.innerHTML = '<i class="bi bi-check-lg me-2"></i>Update Data';
-  window.scrollTo({top:0,behavior:'smooth'});
+
+  // Scroll halus ke form
+  if (formSection) {
+    formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 };
 
 // delete handler
@@ -2343,6 +2364,8 @@ resetBtn.addEventListener('click', () => {
   document.getElementById('Kategori1').value = '';
   document.getElementById('keteranganWrapper').style.display = 'none';
   document.getElementById('Keterangan').value = '';
+  const formTitle = document.querySelector("#formWrapper .card-header-modern h5");
+  if (formTitle) formTitle.innerHTML = '<i class="bi bi-person-plus me-2"></i>Formulir Ndalem Baru';
 });
 
 // submit form
@@ -2423,6 +2446,8 @@ document.getElementById('formSantri').addEventListener('submit', async (ev) => {
     fotoPreview.classList.add('d-none');
     document.getElementById('keteranganWrapper').style.display = 'none';
     document.getElementById('Keterangan').value = '';
+    const formTitle = document.querySelector("#formWrapper .card-header-modern h5");
+    if (formTitle) formTitle.innerHTML = '<i class="bi bi-person-plus me-2"></i>Formulir Ndalem Baru';
     await loadData();
   } catch (err) {
     console.error(err);
