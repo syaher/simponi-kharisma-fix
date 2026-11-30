@@ -5858,23 +5858,55 @@ and (max-width:1024px){
     <span>Kembali ke Menu Utama</span>
   </div>
 
-  <h2>Data Nilai</h2>
-  
-  <div class="admin-tools">
-  
-  <button class="admin-only" onclick="window.location.href='import_excel_nilai.html'">📥 Import Excel</button>
+  <div class="module-header-wrap">
+    <div class="module-title-left">
+      <div class="module-icon-badge nilai-badge">
+        <i class="material-icons">grading</i>
+      </div>
+      <div>
+        <h2>Data Nilai</h2>
+        <p class="module-subtitle">Rata-rata nilai santri per kelas/unit</p>
+      </div>
+    </div>
+    <div class="module-counter-pill">
+      <span>Total Nilai:</span>
+      <strong id="nilaiTotalCount">0</strong>
+    </div>
+  </div>
 
-  <!-- 🔽 Dropdown download -->
-<select id="downloadFormat" class="admin-only">
-  <option value="pdf">⬇️ Download PDF</option>
-  <option value="html">⬇️ Download HTML</option>    
-</select>
-<button id="btnNilaiDownload" class="admin-only" onclick="handleDownloadNilai()">
-  Download
-</button>
+  <!-- Modern Filter Card -->
+  <div class="modern-filter-card">
+    <div class="filter-group flex-2">
+      <label for="nilaiSearchNama">Cari Nama:</label>
+      <div class="input-icon-wrap">
+        <i class="material-icons">search</i>
+        <input id="nilaiSearchNama" class="modern-input" placeholder="Cari nama... " oninput="loadAbsensiData()">
+      </div>
+    </div>
+    <div class="filter-group flex-1">
+      <label for="nilaiSearchKelas">Kelas:</label>
+      <div class="input-icon-wrap">
+        <i class="material-icons">filter_list</i>
+        <select id="nilaiSearchKelas" class="modern-select" onchange="loadAbsensiData()">
+          <option value="semua">Semua Kelas</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modern Table Card -->
+  <div class="modern-table-card">
+    <div class="modern-table-responsive">
+      <table class="modern-table" id="nilai-table"></table>
+    </div>
+
+    <!-- Modern Pagination Bar -->
+    <div class="modern-pagination-bar">
+      <div id="nilaiPaginationInfo" class="modern-pagination-info">Menampilkan 0 data</div>
+      <div id="nilaiPaginationControls" class="modern-pagination-controls"></div>
+    </div>
+  </div>
 </div>
-
-
 
   <!-- Tab utama -->
   <div class="nilai-tabs">
@@ -5891,26 +5923,26 @@ and (max-width:1024px){
       </div>
       <div class="nilai-filter-group">
         <label for="nilaiSearchKelas">Kelas:</label>
-        <select id="nilaiSearchKelas">
+        <select id="nilaiSearchKelas" class="modern-select" onchange="loadAbsensiData()">
           <option value="semua">Semua Kelas</option>
         </select>
       </div>
       <div class="nilai-filter-group">
         <label for="nilaiSearchUnit">Unit Ndalem:</label>
-        <select id="nilaiSearchUnit">
+        <select id="nilaiSearchUnit" class="modern-select" onchange="loadAbsensiData()">
           <option value="semua">Semua Unit</option>
         </select>
       </div>
       <!-- Tambahan -->
       <div class="nilai-filter-group">
         <label for="nilaiSearchSemester">Semester:</label>
-        <select id="nilaiSearchSemester">
+        <select id="nilaiSearchSemester" class="modern-select" onchange="loadAbsensiData()">
           <option value="semua">Semua</option>
         </select>
       </div>
       <div class="nilai-filter-group">
         <label for="nilaiSearchTahun">Tahun Ajaran:</label>
-        <select id="nilaiSearchTahun">
+        <select id="nilaiSearchTahun" class="modern-select" onchange="loadAbsensiData()">
           <option value="semua">Semua</option>
         </select>
       </div>
@@ -5940,19 +5972,19 @@ and (max-width:1024px){
       <button class="nilai-graph-tab active" data-graph="kelas">Top Kelas</button>
       <button class="nilai-graph-tab" data-graph="unit">Top Unit Ndalem</button>
       <button class="nilai-graph-tab" data-graph="individu">Top Nama</button>
-    </div>	
+    </div>
 
     <!-- Tambahan filter grafik -->
     <div class="nilai-filter-row">
       <div class="nilai-filter-group">
         <label for="nilaiGraphSemester">Semester:</label>
-        <select id="nilaiGraphSemester">
+        <select id="nilaiGraphSemester" class="modern-select" onchange="loadAbsensiData()">
           <option value="semua">Semua</option>
         </select>
       </div>
       <div class="nilai-filter-group">
         <label for="nilaiGraphTahun">Tahun Ajaran:</label>
-        <select id="nilaiGraphTahun">
+        <select id="nilaiGraphTahun" class="modern-select" onchange="loadAbsensiData()">
           <option value="semua">Semua</option>
         </select>
       </div>
@@ -5972,8 +6004,8 @@ and (max-width:1024px){
         </div>
       </div>
     </div>
-	
-	<!-- ✅ Header grafik dipisah -->
+
+  <!-- Chart header separate -->
   <div class="nilai-chart-header" id="nilai-chart-header">
     Semester - | Tahun Ajaran -
   </div>
@@ -5986,8 +6018,10 @@ and (max-width:1024px){
       </div>
     </div>
   </div> <!-- ✅ tutup nilai-tab-grafik -->
+
 </div> <!-- ✅ tutup nilai-module -->
 
+<!-- INVENTARIS MODULE -->
 <!-- INVENTARIS MODULE -->
 <div id="inventaris-module" class="module-container">
   <div class="back-button" onclick="showMainGrid()">
