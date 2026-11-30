@@ -804,6 +804,26 @@
       font-size: 0.84rem;
     }
 
+    /* Foto Mustahiq Table */
+    .mustahiq-table-photo {
+      width: 52px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      display: block;
+      margin: 0 auto;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      background: #f1f5f9;
+    }
+
+    .mustahiq-table-photo:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
     /* WhatsApp Table Chip */
     .table-wa-btn {
       display: inline-flex;
@@ -11841,7 +11861,7 @@ async function loadGuru() {
   try {
     const { data, error } = await supabaseClient
       .from('data_guru')
-      .select('id, Nama, Bagian, Kelas, Kamar, Alamat, Hp')
+      .select('*')
       .order('Kelas', { ascending: true });
 
     if (error) throw error;
@@ -11926,6 +11946,7 @@ function renderGuruTable() {
     <thead>
       <tr>
         <th style="width:50px; text-align:center;">No.</th>
+        <th style="width:75px; text-align:center;">Foto</th>
         <th>Nama Mustahiq</th>
         <th>Bagian</th>
         <th>Kelas</th>
@@ -11940,7 +11961,7 @@ function renderGuruTable() {
     table.innerHTML = header + `
       <tbody>
         <tr>
-          <td colspan="7" class="table-empty-cell">
+          <td colspan="8" class="table-empty-cell">
             <i class="material-icons">search_off</i>
             <p>Tidak ada data Mustahiq yang sesuai dengan pencarian / filter.</p>
           </td>
@@ -11961,23 +11982,28 @@ function renderGuruTable() {
     if (g.Hp) {
       const cleanHp = g.Hp.toString().replace(/\D/g, '');
       hpLink = `
-        <a href="https://wa.me/${cleanHp}" target="_blank" class="table-wa-btn" title="Kirim WhatsApp ke ${g.Nama || 'Mustahiq'}">
+        <a href="https://wa.me/${cleanHp}" target="_blank" class="table-wa-btn" title="Kirim WhatsApp ke ${escapeHtmlSafe(g.Nama || 'Mustahiq')}">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.698.056-1.127-.082-.26-.084-.593-.198-1.018-.382-1.796-.777-2.961-2.604-3.05-2.724-.09-.12-.724-.963-.724-1.837 0-.874.459-1.302.622-1.479.164-.177.359-.222.479-.222.12 0 .24 0 .344.006.111.006.26-.042.406.31.152.366.518 1.265.563 1.356.045.09.076.196.016.316-.06.12-.09.195-.179.299-.09.105-.19.233-.271.314-.09.09-.185.187-.079.369.106.182.47 1.776 1.761 1.928.165.02.327-.035.42-.142.112-.13.48-.56.61-.75.13-.19.26-.16.44-.09.18.07 1.15.54 1.35.64.2.1.33.15.38.23.05.08.05.47-.09.88z"/>
           </svg>
-          <span>${g.Hp}</span>
+          <span>${escapeHtmlSafe(g.Hp)}</span>
         </a>
       `;
     }
 
+    const rawFoto = g.Foto || g.foto || g.foto_url || g.url_foto;
+    const fotoSrc = rawFoto ? escapeHtmlSafe(rawFoto) : 'https://i.imgur.com/WyCoOTv.png';
+    const fotoCell = `<img src="${fotoSrc}" alt="${escapeHtmlSafe(g.Nama || 'Mustahiq')}" class="mustahiq-table-photo" loading="lazy" onclick="openPenasehatPreview('${fotoSrc}')" title="Klik untuk perbesar foto" onerror="this.onerror=null;this.src='https://i.imgur.com/WyCoOTv.png'">`;
+
     rows += `
       <tr>
         <td style="text-align:center;"><span class="table-num-pill">${start + i + 1}</span></td>
-        <td class="guru-name-cell">${g.Nama || '-'}</td>
-        <td><span class="badge-pill badge-emerald">${g.Bagian || '-'}</span></td>
-        <td><span class="badge-pill badge-blue">${g.Kelas || '-'}</span></td>
-        <td><span class="badge-pill badge-slate"><i class="material-icons" style="font-size:13px;vertical-align:middle;margin-right:2px;">meeting_room</i>${g.Kamar || '-'}</span></td>
-        <td><span class="guru-address-text">${g.Alamat || '-'}</span></td>
+        <td style="text-align:center;">${fotoCell}</td>
+        <td class="guru-name-cell">${escapeHtmlSafe(g.Nama || '-')}</td>
+        <td><span class="badge-pill badge-emerald">${escapeHtmlSafe(g.Bagian || '-')}</span></td>
+        <td><span class="badge-pill badge-blue">${escapeHtmlSafe(g.Kelas || '-')}</span></td>
+        <td><span class="badge-pill badge-slate"><i class="material-icons" style="font-size:13px;vertical-align:middle;margin-right:2px;">meeting_room</i>${escapeHtmlSafe(g.Kamar || '-')}</span></td>
+        <td><span class="guru-address-text">${escapeHtmlSafe(g.Alamat || '-')}</span></td>
         <td>${hpLink}</td>
       </tr>
     `;
