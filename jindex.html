@@ -1771,6 +1771,46 @@ button:active {
   background: #c82333;
 }
 
+
+/* ===== Pengaturan Masa Khidmah - Custom Styles ===== */
+.khidmah-btn {
+  background: #6366f1;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+}
+.khidmah-btn:hover {
+  background: #4f46e5;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+}
+#khidmahRefBadge {
+  transition: all 0.2s ease;
+  border: 1px solid rgba(255,255,255,0.3);
+}
+#khidmahRefBadge:hover {
+  background: rgba(255,255,255,0.35) !important;
+  transform: scale(1.02);
+}
+.modal-khidmah .crud-btn-save {
+  background: #6366f1;
+  border-color: #6366f1;
+}
+.modal-khidmah .crud-btn-save:hover {
+  background: #4f46e5;
+}
+.khidmah-ref-active {
+  background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+  border-left: 4px solid #22c55e;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+}
 /* Responsif untuk layar kecil */
 @media (max-width: 600px) {
   .crud-modal-content {
@@ -4304,6 +4344,11 @@ and (max-width:1024px){
       <img src="icons/logo.png" alt="Logo" class="app-logo-img">
       <span class="app-title">Simponi Kharisma</span>
     </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span id="khidmahRefBadge" style="background:rgba(255,255,255,0.2);padding:4px 12px;border-radius:20px;font-size:0.78rem;cursor:pointer;" onclick="openKhidmahSettings()" title="Klik untuk atur referensi tanggal">
+        📅 Masa Khidmah: <span id="khidmahRefBadgeText">Hari Ini</span>
+      </span>
+    </div>
   </div>
 
 <!-- 🔹 User Info Bar -->
@@ -4491,6 +4536,7 @@ and (max-width:1024px){
     <button id="btnSantriKoordinasi" class="admin-only" onclick="handleDownloadSantri('pdfkoordinasi')">Koordinasi</button>
     <!-- TOMBOL VALIDASI BARU -->
     <button id="btnSantriValidasi" class="admin-only" onclick="openValidasiModal()">Validasi</button>
+    <button class="admin-only khidmah-btn" onclick="openKhidmahSettings()" title="Atur Masa Khidmah">⚙️ Pengaturan Masa Khidmah</button>
   </div>
 
     <!-- Table -->
@@ -5676,6 +5722,8 @@ and (max-width:1024px){
        src="">
 </div>
 
+
+
 </body>
   <script>
    
@@ -6468,44 +6516,64 @@ function filterSantri() {
 }
 
 
-	// ===== Helper: hitung jumlah bulan sejak `start` sampai sekarang =====
-function monthsSince(startDate) {
-  if (!startDate || isNaN(startDate)) return null; // null = tidak valid
-  const now = new Date();
+	// ===== GLOBAL: Referensi tanggal untuk hitung Masa Khidmah & Usia =====
+// Default: hari ini. Bisa diubah via pengaturan.
+let khidmahRefDate = new Date();
+
+function setKhidmahRefDate(date) {
+  khidmahRefDate = date;
+}
+
+function getKhidmahRefDate() {
+  return khidmahRefDate;
+}
+
+// ===== Helper: hitung jumlah bulan sejak `start` sampai `end` =====
+// Jika end tidak diberikan, pakai tanggal referensi
+function monthsSince(startDate, endDate) {
+  if (!startDate || isNaN(startDate)) return null;
+  const now = (endDate && !isNaN(endDate)) ? endDate : getKhidmahRefDate();
   let years = now.getFullYear() - startDate.getFullYear();
   let months = now.getMonth() - startDate.getMonth();
-  if (now.getDate() < startDate.getDate()) months -= 1;
+  if (now.getDate() < startDate.getDate()) {
+    // End-of-Month Rule: jika tanggal sekarang = hari terakhir di bulannya,
+    // hitung sebagai bulan penuh (contoh: 29/1 → 28/2 = 1 bulan)
+    const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    if (now.getDate() !== lastDayOfMonth) {
+      months -= 1;
+    }
+  }
   if (months < 0) { years -= 1; months += 12; }
-  return years * 12 + months; // bisa 0, >0
+  return years * 12 + months;
 }
 
 // ===== Hitung Masa Khidmah (tampil) =====
-function calculateMasaKhidmah(mulaiValue) {
-  if (!mulaiValue) return 'Belum terdata'; // sesuai permintaan
+function calculateMasaKhidmah(mulaiValue, endDate) {
+  if (!mulaiValue) return 'Belum terdata';
 
   const start = (mulaiValue instanceof Date) ? mulaiValue : new Date(mulaiValue);
   if (isNaN(start)) return 'Belum terdata';
 
-  const totalMonths = monthsSince(start);
+  const totalMonths = monthsSince(start, endDate);
   if (totalMonths === null) return 'Belum terdata';
   if (totalMonths <= 0) return '< 1 bln';
 
   const years = Math.floor(totalMonths / 12);
   const months = totalMonths % 12;
 
-  if (years > 0 && months > 0) return `${years} th, ${months} bln`; // pakai koma
+  if (years > 0 && months > 0) return `${years} th, ${months} bln`;
   if (years > 0) return `${years} th`;
   return `${months} bln`;
 }
 
 // ===== Hitung Usia (tampil, mirip Masa Khidmah) =====
-function calculateUsia(tglLahirValue) {
+function calculateUsia(tglLahirValue, endDate) {
   if (!tglLahirValue) return 'Belum terdata';
 
   const born = (tglLahirValue instanceof Date) ? tglLahirValue : new Date(tglLahirValue);
   if (isNaN(born)) return 'Belum terdata';
 
-  const totalMonths = monthsSince(born);
+  const totalMonths = monthsSince(born, endDate);
   if (totalMonths === null) return 'Belum terdata';
   if (totalMonths <= 0) return '< 1 bln';
 
@@ -6570,8 +6638,8 @@ const fieldMap = {
 	  const dateA = rawA ? new Date(rawA) : null;
 	  const dateB = rawB ? new Date(rawB) : null;
 	  // monthsSince(born) => jumlah bulan sejak lahir (lebih besar = lebih tua)
-	  const monthsA = (dateA && !isNaN(dateA)) ? monthsSince(dateA) : null;
-	  const monthsB = (dateB && !isNaN(dateB)) ? monthsSince(dateB) : null;
+	  const monthsA = (dateA && !isNaN(dateA)) ? monthsSince(dateA, getKhidmahRefDate()) : null;
+	  const monthsB = (dateB && !isNaN(dateB)) ? monthsSince(dateB, getKhidmahRefDate()) : null;
 
 	  if (monthsA === null && monthsB === null) return 0;
 	  if (monthsA === null) return sortDirection === 'asc' ? -1 : 1;
@@ -6585,8 +6653,8 @@ const fieldMap = {
     if (field === 'Mulai_Ngabdi') {
       const dateA = rawA ? new Date(rawA) : null;
       const dateB = rawB ? new Date(rawB) : null;
-      const monthsA = (dateA && !isNaN(dateA)) ? monthsSince(dateA) : null;
-      const monthsB = (dateB && !isNaN(dateB)) ? monthsSince(dateB) : null;
+      const monthsA = (dateA && !isNaN(dateA)) ? monthsSince(dateA, getKhidmahRefDate()) : null;
+      const monthsB = (dateB && !isNaN(dateB)) ? monthsSince(dateB, getKhidmahRefDate()) : null;
 
       if (monthsA === null && monthsB === null) return 0;
       if (monthsA === null) return sortDirection === 'asc' ? -1 : 1;
@@ -6717,8 +6785,8 @@ async function renderFullTable(data, page = 1) {
         <td>${santri.Posisi_Tugas || '-'}</td>
         <td>${santri.Shift || '-'}</td>
         <td>${santri.Jam_Tugas || '-'}</td>
-		<td>${calculateUsia(santri.Tgl_Lahir)}</td>
-        <td>${calculateMasaKhidmah(santri.Mulai_Ngabdi)}</td>
+		<td>${calculateUsia(santri.Tgl_Lahir, getKhidmahRefDate())}</td>
+        <td>${calculateMasaKhidmah(santri.Mulai_Ngabdi, getKhidmahRefDate())}</td>
 		<td>${santri.ngaji?.tempat_ngaji || '-'}</td>
 		<td>${santri.ngaji?.Kelas_ngaji || '-'}</td>
       `;
@@ -10304,7 +10372,7 @@ penasehatFiltered.sort((a, b) => {
 
   let rows = "";
   pageData.forEach((p, i) => {
-    const masa = calculateMasaKhidmah(p.Mulai_Ngabdi);
+    const masa = calculateMasaKhidmah(p.Mulai_Ngabdi, getKhidmahRefDate());
 
     const foto = p.foto_url
       ? `<img src="${p.foto_url}" class="table-photo">`
@@ -10347,7 +10415,7 @@ function showPenasehatDetail(id) {
   const p = allPenasehatData.find(x => String(x.id) === String(id));
   if (!p) return;
 
-  const masa = calculateMasaKhidmah(p.Mulai_Ngabdi);
+  const masa = calculateMasaKhidmah(p.Mulai_Ngabdi, getKhidmahRefDate());
 
   const html = `
     <div class="detail-header">
@@ -11830,6 +11898,158 @@ hr{border:1px solid #000;margin:20px 0 20px;}
 ${filterInfo ? `<div class="filter-info">${filterInfo}</div>` : ""}
 ${bodyContent}
 <div class="footer">Admin – Simponi Kharisma – ${today.toLocaleDateString("id-ID")} ${today.toLocaleTimeString("id-ID")}</div>
+
+
+
+
+<!-- ========== MODAL PENGATURAN MASA KHIDMAH ========== -->
+<div id="modalKhidmahSettings" class="crud-modal" style="z-index:10005;">
+  <div class="crud-modal-content" style="max-width:480px;">
+    <span class="crud-close" onclick="closeKhidmahSettings()">&times;</span>
+    <h3 style="margin-bottom:18px;">⚙️ Pengaturan Masa Khidmah</h3>
+
+    <p style="color:#64748b;font-size:0.9rem;margin-bottom:14px;">
+      Atur tanggal referensi perhitungan masa khidmah &amp; usia.
+      <br>Semua data akan dihitung <strong>seolah-olah</strong> tanggal yang dipilih adalah "hari ini".
+    </p>
+
+    <label class="form-label" style="margin-bottom:6px;">Pilih Bulan Referensi</label>
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+      <button class="crud-btn-save" onclick="setKhidmahRefNow()" style="padding:8px 16px;border-radius:6px;border:none;cursor:pointer;font-size:0.85rem;">
+        📅 Hari Ini
+      </button>
+    </div>
+
+    <label class="form-label" style="margin-bottom:6px;">Atur Tanggal Manual</label>
+    <input type="date" id="khidmahRefDateInput" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:6px;font-size:0.95rem;margin-bottom:14px;">
+
+    <div id="khidmahRefInfo" style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:10px 14px;font-size:0.85rem;margin-bottom:14px;">
+      Referensi aktif: <strong id="khidmahRefLabel">Hari Ini</strong>
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="crud-btn-cancel" onclick="closeKhidmahSettings()">Tutup</button>
+      <button class="crud-btn-save" onclick="applyKhidmahRefDate()">✔️ Terapkan</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  #modalKhidmahSettings .crud-modal-content {
+    padding: 24px;
+    border-radius: 12px;
+  }
+</style>
+
+<script>
+// ===== Buka/Tutup Modal Pengaturan Masa Khidmah =====
+function openKhidmahSettings() {
+  const modal = document.getElementById('modalKhidmahSettings');
+  modal.style.display = 'flex';
+  
+  const refDate = getKhidmahRefDate();
+  const yyyy = refDate.getFullYear();
+  const mm = String(refDate.getMonth() + 1).padStart(2, '0');
+  const dd = String(refDate.getDate()).padStart(2, '0');
+  document.getElementById('khidmahRefDateInput').value = yyyy + '-' + mm + '-' + dd;
+  
+  updateKhidmahRefInfo();
+}
+
+function closeKhidmahSettings() {
+  document.getElementById('modalKhidmahSettings').style.display = 'none';
+}
+
+function setKhidmahRefNow() {
+  setKhidmahRefDate(new Date());
+  updateKhidmahRefInfo();
+  const refDate = getKhidmahRefDate();
+  const yyyy = refDate.getFullYear();
+  const mm = String(refDate.getMonth() + 1).padStart(2, '0');
+  const dd = String(refDate.getDate()).padStart(2, '0');
+  document.getElementById('khidmahRefDateInput').value = yyyy + '-' + mm + '-' + dd;
+}
+
+function applyKhidmahRefDate() {
+  const inputVal = document.getElementById('khidmahRefDateInput').value;
+  if (!inputVal) {
+    alert('Tanggal belum dipilih!');
+    return;
+  }
+  const d = new Date(inputVal + 'T00:00:00');
+  if (isNaN(d.getTime())) {
+    alert('Tanggal tidak valid!');
+    return;
+  }
+  setKhidmahRefDate(d);
+  updateKhidmahRefInfo();
+  
+  if (typeof renderFullTable === 'function' && lastFilteredData) {
+    renderFullTable(lastFilteredData, currentPage);
+  }
+  
+  alert('Referensi tanggal diterapkan: ' + d.toLocaleDateString('id-ID') + '\nMasa khidmah & usia akan dihitung berdasarkan tanggal ini.');
+}
+
+function updateKhidmahRefInfo() {
+  const refDate = getKhidmahRefDate();
+  const label = document.getElementById('khidmahRefLabel');
+  const badgeText = document.getElementById('khidmahRefBadgeText');
+  const badge = document.getElementById('khidmahRefBadge');
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  const refDay = new Date(refDate); refDay.setHours(0,0,0,0);
+  
+  let formatted;
+  let badgeLabel;
+  let badgeBg;
+  
+  if (refDay.getTime() === now.getTime()) {
+    formatted = 'Hari Ini';
+    badgeLabel = '📅 Hari Ini';
+    badgeBg = 'background:rgba(255,255,255,0.2);';
+  } else {
+    const tomorrow = new Date(now); tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(0,0,0,0);
+    if (refDay.getTime() === tomorrow.getTime()) {
+      formatted = 'Besok';
+      badgeLabel = '📅 Besok';
+      badgeBg = 'background:rgba(34,197,94,0.4);';
+    } else {
+      formatted = refDate.toLocaleDateString('id-ID', { month: 'short', day: 'numeric', year: 'numeric' });
+      badgeLabel = '📅 Tanggal Ref';
+      badgeBg = 'background:rgba(255,255,255,0.2);';
+    }
+  }
+  
+  if (label) label.textContent = formatted + ' (' + refDate.toLocaleDateString('id-ID') + ')';
+  if (badgeText) badgeText.textContent = badgeLabel;
+  if (badge) badge.style.cssText = badgeBg + 'padding:4px 12px;border-radius:20px;font-size:0.78rem;cursor:pointer;transition:all 0.2s ease;border:1px solid rgba(255,255,255,0.3);';
+}
+
+// ===== Refresh semua tampilan setelah perubahan referensi =====
+function refreshAllDisplays() {
+  if (typeof renderFullTable === 'function' && lastFilteredData) {
+    renderFullTable(lastFilteredData, currentPage);
+  }
+}
+
+// Update badge pada halaman pertama kali dibuka
+document.addEventListener('DOMContentLoaded', function() {
+  updateKhidmahRefInfo();
+});
+
+// Klik di luar modal → tutup
+document.addEventListener('DOMContentLoaded', function() {
+  const modal = document.getElementById('modalKhidmahSettings');
+  if (modal) {
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) closeKhidmahSettings();
+    });
+  }
+});
+</script>
+
 </body></html>`;
 
   return { content, filename, judul, filterInfo, isGrafik };
@@ -12483,7 +12703,7 @@ drawRow(doc, x, y, "No. Kontak", s.No_Wali); y += lineGap + 6;
   drawRow(doc, x, y, "Posisi Tugas", s.Posisi_Tugas); y += lineGap;
   drawRow(doc, x, y, "Shift", s.Shift); y += lineGap;
   drawRow(doc, x, y, "Jam Tugas", s.Jam_Tugas); y += lineGap;
-  drawRow(doc, x, y, "Masa Khidmah", calculateMasaKhidmah(s.Mulai_Ngabdi)); y += lineGap; 
+  drawRow(doc, x, y, "Masa Khidmah", calculateMasaKhidmah(s.Mulai_Ngabdi, getKhidmahRefDate())); y += lineGap; 
   drawRow(doc, x, y, "Kategori", s.Kategori); y += lineGap + 6;
   
   // ================= DATA NGAJI =================
@@ -12919,7 +13139,7 @@ async function downloadSantriPDFCustom() {
           p.posisi_tugas || "-",
           p.shift || "-",
           p.jam_tugas || "-",  		  
-          calculateMasaKhidmah(p.Mulai_Ngabdi)
+          calculateMasaKhidmah(p.Mulai_Ngabdi, getKhidmahRefDate())
         ]),
         startY: currentY + 5,
         margin: { left: 40, right: 40 },
@@ -12998,11 +13218,11 @@ async function downloadSantriPDFCustom() {
       s.Kelas || "-",
       s.Asal_Daerah || "-",
       normalizeKategori(s.Kategori1),
-      calculateUsia(s.Tgl_Lahir),
+      calculateUsia(s.Tgl_Lahir, getKhidmahRefDate()),
       s.Posisi_Tugas || "-",
       s.Shift || "-",
       s.Jam_Tugas || "-",
-      calculateMasaKhidmah(s.Mulai_Ngabdi)
+      calculateMasaKhidmah(s.Mulai_Ngabdi, getKhidmahRefDate())
     ];
   }));
 
@@ -13569,7 +13789,7 @@ async function downloadSantriPDFKoordinasi() {
         s.Posisi_Tugas || "-",
         s.Shift || "-",
         s.Jam_Tugas || "-",
-        calculateMasaKhidmah(s.Mulai_Ngabdi)
+        calculateMasaKhidmah(s.Mulai_Ngabdi, getKhidmahRefDate())
       ];
     })
   );
@@ -14544,8 +14764,8 @@ async function downloadValidasiPDF() {
     'Posisi_Tugas': { label: 'Posisi Tugas', get: (s) => s.Posisi_Tugas || '-' },
     'Shift': { label: 'Shift', get: (s) => s.Shift || '-' },
     'Jam_Tugas': { label: 'Jam Tugas', get: (s) => s.Jam_Tugas || '-' },
-    'Usia': { label: 'Usia', get: (s) => calculateUsia(s.Tgl_Lahir) },
-    'Masa_Khidmah': { label: 'Masa Khidmah', get: (s) => calculateMasaKhidmah(s.Mulai_Ngabdi) },
+    'Usia': { label: 'Usia', get: (s) => calculateUsia(s.Tgl_Lahir, getKhidmahRefDate()) },
+    'Masa_Khidmah': { label: 'Masa Khidmah', get: (s) => calculateMasaKhidmah(s.Mulai_Ngabdi, getKhidmahRefDate()) },
     'Tempat_Ngaji': { label: 'Tempat Ngaji', get: (s) => s.ngaji?.tempat_ngaji || '-' },
     'Kelas_Ngaji': { label: 'Kelas Ngaji', get: (s) => s.ngaji?.Kelas_ngaji || '-' },
     'Kategori': { label: 'Kategori', get: (s) => normalizeKategori(s.Kategori1) },
@@ -15915,7 +16135,7 @@ async function downloadPenasehatPDF() {
     // ==== Tabel ====
     const headers = ["No","Nama","Organisasi","Pengajar","Unit Ndalem","Mutakhorijin","Masa Khidmah","Hp"];
     const rows = exportData.map((p, i) => {
-      const masa = (typeof calculateMasaKhidmah === "function") ? calculateMasaKhidmah(p.Mulai_Ngabdi) : (p.Mulai_Ngabdi || "-");
+      const masa = (typeof calculateMasaKhidmah === "function") ? calculateMasaKhidmah(p.Mulai_Ngabdi, getKhidmahRefDate()) : (p.Mulai_Ngabdi || "-");
       const unitName = (p.referensi_unit_ndalem?.Nama_Unit) || p.Kode_Unit || "-";
       return [
         i + 1,
@@ -18157,6 +18377,12 @@ async function buangCacheShellManual() {
   <img src="https://img.shields.io/badge/%C2%A9%202026%20Ndalem%20Kharisma-Semua%20hak%20dilindungi%20undang%E2%80%90undang-red" 
        alt="Copyright">
 </div>
+
+
+
+
+
+
 
 </body>
 </html>

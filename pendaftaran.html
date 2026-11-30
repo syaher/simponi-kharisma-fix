@@ -2109,8 +2109,8 @@ function renderList(rows) {
       const div = document.createElement('div');
       div.className = 'santri-card';
       
-      const masaKhidmah = calculateMasaKhidmah(r.Mulai_Ngabdi);
-      const usia = calculateUsia(r.Tgl_Lahir);
+      const masaKhidmah = calculateMasaKhidmah(r.Mulai_Ngabdi, getKhidmahRefDate());
+      const usia = calculateUsia(r.Tgl_Lahir, getKhidmahRefDate());
       
       div.innerHTML = `
         <div class="santri-photo-container">
@@ -2818,8 +2818,8 @@ window.downloadSantriPDF = async function(id, btn) {
     // ======================
 	// 5. Data Santri (SEDERHANA - HANYA KETERANGAN YANG DIWRAP)
 	// ======================
-	const masaKhidmahPDF = calculateMasaKhidmah(s.Mulai_Ngabdi);
-	const usiaPDF = calculateUsia(s.Tgl_Lahir);
+	const masaKhidmahPDF = calculateMasaKhidmah(s.Mulai_Ngabdi, getKhidmahRefDate());
+	const usiaPDF = calculateUsia(s.Tgl_Lahir, getKhidmahRefDate());
 
 	// Buat data list seperti biasa
 	const dataList = [
@@ -3090,11 +3090,19 @@ async function getKetuaTiga() {
   return data;
 }
 
-// ===== Helper: Hitung selisih bulan dari tanggal hingga sekarang =====
-function monthsSince(date) {
+// ===== GLOBAL: Referensi tanggal =====
+let khidmahRefDate = new Date();
+function setKhidmahRefDate(date) { khidmahRefDate = date; }
+function getKhidmahRefDate() { return khidmahRefDate; }
+function setKhidmahRefNow() { setKhidmahRefDate(new Date()); }
+
+
+
+// ===== Helper: Hitung selisih bulan dari tanggal hingga tanggal referensi =====
+function monthsSince(date, endDate) {
   if (!date || isNaN(date)) return null;
   
-  const now = new Date();
+  const now = (endDate && !isNaN(endDate)) ? endDate : getKhidmahRefDate();
   const startDate = new Date(date);
   
   let months = (now.getFullYear() - startDate.getFullYear()) * 12;
@@ -3102,20 +3110,25 @@ function monthsSince(date) {
   months += now.getMonth();
   
   if (now.getDate() < startDate.getDate()) {
-    months--;
+    // End-of-Month Rule: jika tanggal sekarang = hari terakhir di bulannya,
+    // hitung sebagai bulan penuh (contoh: 29/1 → 28/2 = 1 bulan)
+    const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    if (now.getDate() !== lastDayOfMonth) {
+      months--;
+    }
   }
   
   return months >= 0 ? months : 0;
 }
 
 // ===== Hitung Masa Khidmah (tampil) =====
-function calculateMasaKhidmah(mulaiValue) {
+function calculateMasaKhidmah(mulaiValue, endDate) {
   if (!mulaiValue) return 'Belum terdata';
 
   const start = (mulaiValue instanceof Date) ? mulaiValue : new Date(mulaiValue);
   if (isNaN(start)) return 'Belum terdata';
 
-  const totalMonths = monthsSince(start);
+  const totalMonths = monthsSince(start, endDate);
   if (totalMonths === null) return 'Belum terdata';
   if (totalMonths <= 0) return '< 1 bln';
 
@@ -3128,13 +3141,13 @@ function calculateMasaKhidmah(mulaiValue) {
 }
 
 // ===== Hitung Usia (tampil, mirip Masa Khidmah) =====
-function calculateUsia(tglLahirValue) {
+function calculateUsia(tglLahirValue, endDate) {
   if (!tglLahirValue) return 'Belum terdata';
 
   const born = (tglLahirValue instanceof Date) ? tglLahirValue : new Date(tglLahirValue);
   if (isNaN(born)) return 'Belum terdata';
 
-  const totalMonths = monthsSince(born);
+  const totalMonths = monthsSince(born, endDate);
   if (totalMonths === null) return 'Belum terdata';
   if (totalMonths <= 0) return '< 1 bln';
 
