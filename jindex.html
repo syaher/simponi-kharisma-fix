@@ -552,6 +552,349 @@
       justify-content: center;
       align-items: center;
     }
+
+    /* =====================================================
+       ✨ MODERN MODULE & TABLE DESIGN SYSTEM
+       ===================================================== */
+    .module-header-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .module-title-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .module-icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+    }
+
+    .module-icon-badge.guru-badge {
+      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    .module-icon-badge i {
+      font-size: 1.7rem;
+    }
+
+    .module-header-wrap h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .module-subtitle {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .module-counter-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 0.82rem;
+      color: #475569;
+    }
+
+    .module-counter-pill strong {
+      background: #10b981;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+    }
+
+    /* Modern Filter Card */
+    .modern-filter-card {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      align-items: flex-end;
+    }
+
+    .modern-filter-card .filter-group {
+      margin: 0;
+      min-width: 180px;
+    }
+
+    .modern-filter-card .filter-group.flex-2 {
+      flex: 2;
+    }
+
+    .modern-filter-card .filter-group.flex-1 {
+      flex: 1;
+    }
+
+    .modern-filter-card label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 6px;
+      display: block;
+      letter-spacing: 0.02em;
+    }
+
+    .input-icon-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon-wrap i {
+      position: absolute;
+      left: 12px;
+      color: #94a3b8;
+      font-size: 19px;
+      pointer-events: none;
+    }
+
+    .modern-input, .modern-select {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      color: #1e293b;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .modern-input:focus, .modern-select:focus {
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+      background: #ffffff;
+    }
+
+    /* Modern Table Card */
+    .modern-table-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    .modern-table-responsive {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modern-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    .modern-table thead th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 14px 16px;
+      border-bottom: 1.5px solid #e2e8f0;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .modern-table tbody tr {
+      transition: background 0.15s ease;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .modern-table tbody tr:nth-child(even) {
+      background: #fafcff;
+    }
+
+    .modern-table tbody tr:hover {
+      background: #f0fdf4 !important;
+    }
+
+    .modern-table tbody td {
+      padding: 12px 16px;
+      color: #334155;
+      vertical-align: middle;
+      font-size: 0.88rem;
+    }
+
+    .table-num-pill {
+      display: inline-block;
+      min-width: 24px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #64748b;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    .guru-name-cell {
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    /* Badge Pills */
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .badge-emerald {
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+    }
+
+    .badge-blue {
+      background: #eff6ff;
+      color: #2563eb;
+      border: 1px solid #bfdbfe;
+    }
+
+    .badge-slate {
+      background: #f8fafc;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+
+    .guru-address-text {
+      color: #64748b;
+      font-size: 0.84rem;
+    }
+
+    /* WhatsApp Table Chip */
+    .table-wa-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .table-wa-btn:hover {
+      background: #059669;
+      color: #ffffff;
+      border-color: #059669;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
+    }
+
+    .table-empty-cell {
+      text-align: center;
+      padding: 40px 16px !important;
+      color: #94a3b8;
+    }
+
+    .table-empty-cell i {
+      font-size: 42px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .table-empty-cell p {
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    /* Modern Pagination Bar */
+    .modern-pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 18px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .modern-pagination-info {
+      font-size: 0.84rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .modern-pagination-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .modern-pagination-controls button {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .modern-pagination-controls button:hover {
+      border-color: #10b981;
+      color: #10b981;
+    }
+
+    .modern-pagination-controls button.active {
+      background: #10b981;
+      border-color: #10b981;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+    }
     
     .filter-group {
       flex: 1;
@@ -4982,31 +5325,54 @@ and (max-width:1024px){
     <i class="material-icons">arrow_back</i>
     <span>Kembali ke Menu Utama</span>
   </div>
-  <h2>Data Mustahiq</h2>
 
-  <!-- Filter -->
-  <div class="filter-row">
-    <div class="filter-group">
-      <label for="guruSearchNama">Cari Nama:</label>
-      <input id="guruSearchNama" placeholder="Cari Nama Guru..." oninput="filterGuru()">
+  <div class="module-header-wrap">
+    <div class="module-title-left">
+      <div class="module-icon-badge guru-badge">
+        <i class="material-icons">supervisor_account</i>
+      </div>
+      <div>
+        <h2>Data Mustahiq</h2>
+        <p class="module-subtitle">Daftar Pengajar & Mustahiq Kelas Pondok Pesantren Lirboyo</p>
+      </div>
     </div>
-    <div class="filter-group">
-      <label for="guruFilterKelas">Filter Kelas:</label>
-      <select id="guruFilterKelas" onchange="filterGuru()">
-        <option value="">Semua</option>
-      </select>
+    <div class="module-counter-pill">
+      <span>Total Mustahiq:</span>
+      <strong id="guruTotalCount">0</strong>
     </div>
   </div>
 
-  <!-- Tabel -->
-  <div class="data-table-container">
-    <table class="data-table" id="guru-table"></table>
+  <!-- Modern Filter Card -->
+  <div class="modern-filter-card">
+    <div class="filter-group flex-2">
+      <label for="guruSearchNama">Pencarian Nama</label>
+      <div class="input-icon-wrap">
+        <i class="material-icons">search</i>
+        <input id="guruSearchNama" class="modern-input" placeholder="Cari nama mustahiq..." oninput="filterGuru()">
+      </div>
+    </div>
+    <div class="filter-group flex-1">
+      <label for="guruFilterKelas">Filter Kelas</label>
+      <div class="input-icon-wrap">
+        <i class="material-icons">filter_list</i>
+        <select id="guruFilterKelas" class="modern-select" onchange="filterGuru()">
+          <option value="">Semua Kelas</option>
+        </select>
+      </div>
+    </div>
   </div>
 
-  <!-- Pagination -->
-  <div class="pagination">
-    <div id="guruPaginationInfo" class="pagination-info">Menampilkan 0 data</div>
-    <div id="guruPaginationControls" class="pagination-controls"></div>
+  <!-- Modern Table Card -->
+  <div class="modern-table-card">
+    <div class="modern-table-responsive">
+      <table class="modern-table" id="guru-table"></table>
+    </div>
+
+    <!-- Modern Pagination Bar -->
+    <div class="modern-pagination-bar">
+      <div id="guruPaginationInfo" class="modern-pagination-info">Menampilkan 0 data</div>
+      <div id="guruPaginationControls" class="modern-pagination-controls"></div>
+    </div>
   </div>
 </div>
 
@@ -11550,21 +11916,40 @@ function filterGuru() {
 
 function renderGuruTable() {
   const table = document.getElementById('guru-table');
+  if (!table) return;
   table.innerHTML = '';
+
+  const totalBadge = document.getElementById('guruTotalCount');
+  if (totalBadge) totalBadge.textContent = guruFiltered.length;
 
   const header = `
     <thead>
       <tr>
-        <th>No.</th>
-        <th class="nama">Nama</th>
+        <th style="width:50px; text-align:center;">No.</th>
+        <th>Nama Mustahiq</th>
         <th>Bagian</th>
         <th>Kelas</th>
         <th>Kamar</th>
         <th>Alamat</th>
-        <th>Hp</th>
+        <th>Kontak WhatsApp</th>
       </tr>
     </thead>
   `;
+
+  if (guruFiltered.length === 0) {
+    table.innerHTML = header + `
+      <tbody>
+        <tr>
+          <td colspan="7" class="table-empty-cell">
+            <i class="material-icons">search_off</i>
+            <p>Tidak ada data Mustahiq yang sesuai dengan pencarian / filter.</p>
+          </td>
+        </tr>
+      </tbody>
+    `;
+    updateGuruPagination();
+    return;
+  }
 
   const start = (guruCurrentPage - 1) * guruRowsPerPage;
   const end = start + guruRowsPerPage;
@@ -11572,20 +11957,27 @@ function renderGuruTable() {
 
   let rows = '';
   pageData.forEach((g, i) => {
-    let hpLink = '-';
+    let hpLink = '<span style="color:#94a3b8;">-</span>';
     if (g.Hp) {
       const cleanHp = g.Hp.toString().replace(/\D/g, '');
-      hpLink = `<a href="https://wa.me/${cleanHp}" target="_blank">${g.Hp}</a>`;
+      hpLink = `
+        <a href="https://wa.me/${cleanHp}" target="_blank" class="table-wa-btn" title="Kirim WhatsApp ke ${g.Nama || 'Mustahiq'}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.698.056-1.127-.082-.26-.084-.593-.198-1.018-.382-1.796-.777-2.961-2.604-3.05-2.724-.09-.12-.724-.963-.724-1.837 0-.874.459-1.302.622-1.479.164-.177.359-.222.479-.222.12 0 .24 0 .344.006.111.006.26-.042.406.31.152.366.518 1.265.563 1.356.045.09.076.196.016.316-.06.12-.09.195-.179.299-.09.105-.19.233-.271.314-.09.09-.185.187-.079.369.106.182.47 1.776 1.761 1.928.165.02.327-.035.42-.142.112-.13.48-.56.61-.75.13-.19.26-.16.44-.09.18.07 1.15.54 1.35.64.2.1.33.15.38.23.05.08.05.47-.09.88z"/>
+          </svg>
+          <span>${g.Hp}</span>
+        </a>
+      `;
     }
 
     rows += `
       <tr>
-        <td>${start + i + 1}</td>
-        <td class="nama">${g.Nama || '-'}</td>
-        <td>${g.Bagian || '-'}</td>
-        <td>${g.Kelas || '-'}</td>
-        <td>${g.Kamar || '-'}</td>
-        <td>${g.Alamat || '-'}</td>
+        <td style="text-align:center;"><span class="table-num-pill">${start + i + 1}</span></td>
+        <td class="guru-name-cell">${g.Nama || '-'}</td>
+        <td><span class="badge-pill badge-emerald">${g.Bagian || '-'}</span></td>
+        <td><span class="badge-pill badge-blue">${g.Kelas || '-'}</span></td>
+        <td><span class="badge-pill badge-slate"><i class="material-icons" style="font-size:13px;vertical-align:middle;margin-right:2px;">meeting_room</i>${g.Kamar || '-'}</span></td>
+        <td><span class="guru-address-text">${g.Alamat || '-'}</span></td>
         <td>${hpLink}</td>
       </tr>
     `;
@@ -11600,8 +11992,9 @@ function updateGuruPagination() {
   const totalPages = Math.ceil(guruFiltered.length / guruRowsPerPage);
   const info = document.getElementById('guruPaginationInfo');
   const controls = document.getElementById('guruPaginationControls');
+  if (!info || !controls) return;
 
-  info.textContent = `Menampilkan ${guruFiltered.length} data (Halaman ${guruCurrentPage} dari ${totalPages})`;
+  info.textContent = `Menampilkan ${guruFiltered.length} data (Halaman ${guruCurrentPage} dari ${totalPages || 1})`;
   controls.innerHTML = '';
 
   for (let i = 1; i <= totalPages; i++) {
