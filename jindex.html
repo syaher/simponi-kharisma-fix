@@ -814,6 +814,29 @@
       box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
     }
 
+    .module-icon-badge.sinkron-badge {
+      background: linear-gradient(135deg, #c22f65 0%, #881337 100%);
+      box-shadow: 0 6px 16px rgba(194, 47, 101, 0.35);
+    }
+
+    .pondok-hint-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+    }
+
+    .pondok-hint-card i {
+      font-size: 20px;
+      color: #e11d48;
+    }
+
     .santri-table-photo {
       width: 50px;
       height: 65px;
@@ -5991,45 +6014,75 @@ and (max-width:1024px){
 
   <div class="back-button" onclick="showMainGrid()">
     <i class="material-icons">arrow_back</i>
-    <span>Kembali</span>
+    <span>Kembali ke Menu Utama</span>
   </div>
 
-  <h2>Data Pondok Induk</h2>
-	<p class="pondok-hint">
-  Klik dua kali pada baris untuk menambah data ke KHARISMA
-</p>
-  <!-- SEARCH -->
-  <div style="margin-bottom:10px;">
-    <input 
-      type="text" 
-      id="searchPondok" 
-      placeholder="Cari Nama / Himpunan / Asal daerah" 
-      style="width:100%; padding:8px;"
-    >
+  <div class="module-header-wrap">
+    <div class="module-title-left">
+      <div class="module-icon-badge sinkron-badge">
+        <i class="material-icons">account_balance</i>
+      </div>
+      <div>
+        <h2>Data Pondok Induk</h2>
+        <p class="module-subtitle">Pusat Sinkronisasi Data Santri Pondok Pesantren Lirboyo Induk ke Kharisma</p>
+      </div>
+    </div>
+    <div class="module-counter-pill">
+      <span>Total Data Induk:</span>
+      <strong id="pondok-count-badge">0</strong>
+    </div>
   </div>
-	<div id="pondok-count" style="margin-bottom:6px; font-weight:bold;">
-   0 
-</div>
+
+  <div class="pondok-hint-card">
+    <i class="material-icons">touch_app</i>
+    <span><strong>Petunjuk:</strong> Klik dua kali (atau tap dua kali di HP) pada baris santri untuk mengecek atau memasukkan data ke sistem KHARISMA.</span>
+  </div>
+
+  <!-- SEARCH FILTER -->
+  <div class="modern-filter-card">
+    <div class="filter-group flex-2">
+      <label for="searchPondok">Pencarian Data Induk</label>
+      <div class="input-icon-wrap">
+        <i class="material-icons">search</i>
+        <input 
+          type="text" 
+          id="searchPondok" 
+          class="modern-input"
+          placeholder="Cari Nama / Himpunan / Asal daerah..."
+          autocomplete="off"
+        >
+      </div>
+    </div>
+  </div>
+
   <!-- TABLE -->
-  <div class="data-table-container">
-    <table class="data-table" id="pondok-table">
-      <thead>
-        <tr>
-          <th>Nama</th>
-          <th>Kelas</th>
-          <th>Bag</th>
-          <th>Stambuk</th>
-          <th>Asal</th>
-          <th>Himpunan</th>
-          <th>Kamar</th>
-          <th>Tgl Lahir</th>
-          <th>Kategori</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
+  <div class="modern-table-card">
+    <div class="modern-table-responsive">
+      <table class="modern-table" id="pondok-table">
+        <thead>
+          <tr>
+            <th style="width:50px; text-align:center;">No.</th>
+            <th>Nama Santri</th>
+            <th>Kelas</th>
+            <th>Bag</th>
+            <th>Stambuk</th>
+            <th>Asal Daerah</th>
+            <th>Himpunan</th>
+            <th>Kamar</th>
+            <th>Tgl Lahir</th>
+            <th>Kategori</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="modern-pagination-bar">
+      <div id="pondok-count" class="modern-pagination-info">Menampilkan 0 data</div>
+      <div id="pondok-pagination" class="modern-pagination-controls"></div>
+    </div>
   </div>
-<div id="pondok-pagination" style="margin-top:10px;"></div>
 </div>
 
 
@@ -18616,33 +18669,57 @@ async function loadSinkronData(page = 1) {
 function renderPondokTable(data) {
   const tbody = document.querySelector('#pondok-table tbody');
   const countEl = document.getElementById('pondok-count');
+  const countBadge = document.getElementById('pondok-count-badge');
+
+  if (countBadge) countBadge.textContent = totalData;
+  if (!tbody) return;
 
   tbody.innerHTML = '';
 
-  // 🔢 Total data
-  countEl.textContent = `Total: ${totalData} data (Halaman ${currentPage})`;
+  const totalPage = Math.ceil(totalData / pageSize);
+  if (countEl) {
+    countEl.textContent = `Menampilkan ${data.length} dari ${totalData} santri induk (Halaman ${currentPage} dari ${totalPage || 1})`;
+  }
 
-  data.forEach(row => {
+  if (!data || data.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="10" class="table-empty-cell">
+          <i class="material-icons">search_off</i>
+          <p>Tidak ada data santri Pondok Induk yang ditemukan.</p>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  const startIdx = (currentPage - 1) * pageSize;
+
+  data.forEach((row, i) => {
     const tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+
+    const tglLahirFormatted = row.tgl_lahir ? formatTanggalIndo(row.tgl_lahir) : '-';
 
     tr.innerHTML = `
-      <td>${row.nama_lengkap || ''}</td>
-      <td>${row.kelas || ''}</td>
-      <td>${row.bagian || ''}</td>
-      <td>${row.stambuk || ''}</td>
-      <td>${row.asal_daerah || ''}</td>
-      <td>${row.himpunan || ''}</td>
-      <td>${row.kamar || ''}</td>
-      <td>${row.tgl_lahir || ''}</td>
-      <td>${row.kategori || ''}</td>
+      <td style="text-align:center;"><span class="table-num-pill">${startIdx + i + 1}</span></td>
+      <td class="guru-name-cell"><strong>${escapeHtmlSafe(row.nama_lengkap || '-')}</strong></td>
+      <td><span class="badge-pill badge-blue">${escapeHtmlSafe(row.kelas || '-')}</span></td>
+      <td><span class="badge-pill badge-emerald">${escapeHtmlSafe(row.bagian || '-')}</span></td>
+      <td><span class="badge-pill badge-slate">${escapeHtmlSafe(row.stambuk || '-')}</span></td>
+      <td>${escapeHtmlSafe(row.asal_daerah || '-')}</td>
+      <td><span class="badge-pill badge-purple">${escapeHtmlSafe(row.himpunan || '-')}</span></td>
+      <td><span class="badge-pill badge-slate"><i class="material-icons" style="font-size:12px;vertical-align:middle;margin-right:2px;">meeting_room</i>${escapeHtmlSafe(row.kamar || '-')}</span></td>
+      <td>${escapeHtmlSafe(tglLahirFormatted)}</td>
+      <td>${row.kategori ? `<span class="badge-pill badge-amber">${escapeHtmlSafe(row.kategori)}</span>` : '-'}</td>
     `;
 
     // 🖱️ Tooltip
-    tr.title = "Double klik untuk lihat / insert";
+    tr.title = "Klik dua kali untuk mengecek / menambahkan ke KHARISMA";
 
     // 📱 Efek sentuh HP
     tr.addEventListener('touchstart', () => {
-      tr.style.backgroundColor = '#f5faff';
+      tr.style.backgroundColor = '#f0fdf4';
     });
 
     tr.addEventListener('touchend', () => {
@@ -18726,9 +18803,11 @@ document.getElementById('searchPondok').addEventListener('input', function () {
 
 function renderPagination() {
   const container = document.getElementById('pondok-pagination');
+  if (!container) return;
   container.innerHTML = '';
 
   const totalPage = Math.ceil(totalData / pageSize);
+  if (totalPage <= 1) return;
 
   const maxButton = 5; // tampil 5 tombol saja
   let start = Math.max(1, currentPage - 2);
@@ -18741,7 +18820,7 @@ function renderPagination() {
   // tombol sebelumnya
   if (currentPage > 1) {
     const prev = document.createElement('button');
-    prev.textContent = '«';
+    prev.textContent = 'Sebelumnya';
     prev.onclick = () => loadSinkronData(currentPage - 1);
     container.appendChild(prev);
   }
@@ -18751,8 +18830,7 @@ function renderPagination() {
     btn.textContent = i;
 
     if (i === currentPage) {
-      btn.style.background = '#007bff';
-      btn.style.color = 'white';
+      btn.classList.add('active');
     }
 
     btn.onclick = () => loadSinkronData(i);
@@ -18762,7 +18840,7 @@ function renderPagination() {
   // tombol selanjutnya
   if (currentPage < totalPage) {
     const next = document.createElement('button');
-    next.textContent = '»';
+    next.textContent = 'Berikutnya';
     next.onclick = () => loadSinkronData(currentPage + 1);
     container.appendChild(next);
   }
