@@ -1811,6 +1811,10 @@ button:active {
   margin-bottom: 12px;
   font-size: 0.85rem;
 }
+#modalKhidmahSettings .crud-modal-content {
+  padding: 24px;
+  border-radius: 12px;
+}
 /* Responsif untuk layar kecil */
 @media (max-width: 600px) {
   .crud-modal-content {
@@ -5722,7 +5726,37 @@ and (max-width:1024px){
        src="">
 </div>
 
+<!-- ========== MODAL PENGATURAN MASA KHIDMAH ========== -->
+<div id="modalKhidmahSettings" class="crud-modal" style="z-index:10005;">
+  <div class="crud-modal-content" style="max-width:480px;">
+    <span class="crud-close" onclick="closeKhidmahSettings()">&times;</span>
+    <h3 style="margin-bottom:18px;">⚙️ Pengaturan Masa Khidmah</h3>
 
+    <p style="color:#64748b;font-size:0.9rem;margin-bottom:14px;">
+      Atur tanggal referensi perhitungan masa khidmah &amp; usia.
+      <br>Semua data akan dihitung <strong>seolah-olah</strong> tanggal yang dipilih adalah "hari ini".
+    </p>
+
+    <label class="form-label" style="margin-bottom:6px;">Pilih Bulan Referensi</label>
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+      <button class="crud-btn-save" onclick="setKhidmahRefNow()" style="padding:8px 16px;border-radius:6px;border:none;cursor:pointer;font-size:0.85rem;">
+        📅 Hari Ini
+      </button>
+    </div>
+
+    <label class="form-label" style="margin-bottom:6px;">Atur Tanggal Manual</label>
+    <input type="date" id="khidmahRefDateInput" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:6px;font-size:0.95rem;margin-bottom:14px;">
+
+    <div id="khidmahRefInfo" style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:10px 14px;font-size:0.85rem;margin-bottom:14px;">
+      Referensi aktif: <strong id="khidmahRefLabel">Hari Ini</strong>
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="crud-btn-cancel" onclick="closeKhidmahSettings()">Tutup</button>
+      <button class="crud-btn-save" onclick="applyKhidmahRefDate()">✔️ Terapkan</button>
+    </div>
+  </div>
+</div>
 
 </body>
   <script>
@@ -6584,6 +6618,118 @@ function calculateUsia(tglLahirValue, endDate) {
   if (years > 0) return `${years} th`;
   return `${months} bln`;
 }
+
+// ===== Buka/Tutup Modal Pengaturan Masa Khidmah =====
+function openKhidmahSettings() {
+  const modal = document.getElementById('modalKhidmahSettings');
+  if (modal) modal.style.display = 'flex';
+  
+  const refDate = getKhidmahRefDate();
+  const yyyy = refDate.getFullYear();
+  const mm = String(refDate.getMonth() + 1).padStart(2, '0');
+  const dd = String(refDate.getDate()).padStart(2, '0');
+  const input = document.getElementById('khidmahRefDateInput');
+  if (input) input.value = yyyy + '-' + mm + '-' + dd;
+  
+  updateKhidmahRefInfo();
+}
+
+function closeKhidmahSettings() {
+  const modal = document.getElementById('modalKhidmahSettings');
+  if (modal) modal.style.display = 'none';
+}
+
+function setKhidmahRefNow() {
+  setKhidmahRefDate(new Date());
+  updateKhidmahRefInfo();
+  const refDate = getKhidmahRefDate();
+  const yyyy = refDate.getFullYear();
+  const mm = String(refDate.getMonth() + 1).padStart(2, '0');
+  const dd = String(refDate.getDate()).padStart(2, '0');
+  const input = document.getElementById('khidmahRefDateInput');
+  if (input) input.value = yyyy + '-' + mm + '-' + dd;
+}
+
+function applyKhidmahRefDate() {
+  const input = document.getElementById('khidmahRefDateInput');
+  const inputVal = input ? input.value : '';
+  if (!inputVal) {
+    alert('Tanggal belum dipilih!');
+    return;
+  }
+  const d = new Date(inputVal + 'T00:00:00');
+  if (isNaN(d.getTime())) {
+    alert('Tanggal tidak valid!');
+    return;
+  }
+  setKhidmahRefDate(d);
+  updateKhidmahRefInfo();
+  closeKhidmahSettings();
+  
+  if (typeof renderFullTable === 'function' && typeof lastFilteredData !== 'undefined' && lastFilteredData) {
+    renderFullTable(lastFilteredData, currentPage);
+  }
+  
+  alert('Referensi tanggal diterapkan: ' + d.toLocaleDateString('id-ID') + '\nMasa khidmah & usia akan dihitung berdasarkan tanggal ini.');
+}
+
+function updateKhidmahRefInfo() {
+  const refDate = getKhidmahRefDate();
+  const label = document.getElementById('khidmahRefLabel');
+  const badgeText = document.getElementById('khidmahRefBadgeText');
+  const badge = document.getElementById('khidmahRefBadge');
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  const refDay = new Date(refDate); refDay.setHours(0,0,0,0);
+  
+  let formatted;
+  let badgeLabel;
+  let badgeBg;
+  
+  if (refDay.getTime() === now.getTime()) {
+    formatted = 'Hari Ini';
+    badgeLabel = '📅 Hari Ini';
+    badgeBg = 'background:rgba(255,255,255,0.2);';
+  } else {
+    const tomorrow = new Date(now); tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(0,0,0,0);
+    if (refDay.getTime() === tomorrow.getTime()) {
+      formatted = 'Besok';
+      badgeLabel = '📅 Besok';
+      badgeBg = 'background:rgba(34,197,94,0.4);';
+    } else {
+      formatted = refDate.toLocaleDateString('id-ID', { month: 'short', day: 'numeric', year: 'numeric' });
+      badgeLabel = '📅 Tanggal Ref';
+      badgeBg = 'background:rgba(255,255,255,0.2);';
+    }
+  }
+  
+  if (label) label.textContent = formatted + ' (' + refDate.toLocaleDateString('id-ID') + ')';
+  if (badgeText) badgeText.textContent = badgeLabel;
+  if (badge) badge.style.cssText = badgeBg + 'padding:4px 12px;border-radius:20px;font-size:0.78rem;cursor:pointer;transition:all 0.2s ease;border:1px solid rgba(255,255,255,0.3);';
+}
+
+// Refresh semua tampilan setelah perubahan referensi
+function refreshAllDisplays() {
+  if (typeof renderFullTable === 'function' && typeof lastFilteredData !== 'undefined' && lastFilteredData) {
+    renderFullTable(lastFilteredData, currentPage);
+  }
+}
+
+// Update badge pada halaman pertama kali dibuka
+document.addEventListener('DOMContentLoaded', function() {
+  updateKhidmahRefInfo();
+});
+
+// Klik di luar modal → tutup
+document.addEventListener('DOMContentLoaded', function() {
+  const modal = document.getElementById('modalKhidmahSettings');
+  if (modal) {
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) closeKhidmahSettings();
+    });
+  }
+});
 
 
 // ========== SORT TABLE ==========
@@ -11898,158 +12044,6 @@ hr{border:1px solid #000;margin:20px 0 20px;}
 ${filterInfo ? `<div class="filter-info">${filterInfo}</div>` : ""}
 ${bodyContent}
 <div class="footer">Admin – Simponi Kharisma – ${today.toLocaleDateString("id-ID")} ${today.toLocaleTimeString("id-ID")}</div>
-
-
-
-
-<!-- ========== MODAL PENGATURAN MASA KHIDMAH ========== -->
-<div id="modalKhidmahSettings" class="crud-modal" style="z-index:10005;">
-  <div class="crud-modal-content" style="max-width:480px;">
-    <span class="crud-close" onclick="closeKhidmahSettings()">&times;</span>
-    <h3 style="margin-bottom:18px;">⚙️ Pengaturan Masa Khidmah</h3>
-
-    <p style="color:#64748b;font-size:0.9rem;margin-bottom:14px;">
-      Atur tanggal referensi perhitungan masa khidmah &amp; usia.
-      <br>Semua data akan dihitung <strong>seolah-olah</strong> tanggal yang dipilih adalah "hari ini".
-    </p>
-
-    <label class="form-label" style="margin-bottom:6px;">Pilih Bulan Referensi</label>
-    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
-      <button class="crud-btn-save" onclick="setKhidmahRefNow()" style="padding:8px 16px;border-radius:6px;border:none;cursor:pointer;font-size:0.85rem;">
-        📅 Hari Ini
-      </button>
-    </div>
-
-    <label class="form-label" style="margin-bottom:6px;">Atur Tanggal Manual</label>
-    <input type="date" id="khidmahRefDateInput" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:6px;font-size:0.95rem;margin-bottom:14px;">
-
-    <div id="khidmahRefInfo" style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:10px 14px;font-size:0.85rem;margin-bottom:14px;">
-      Referensi aktif: <strong id="khidmahRefLabel">Hari Ini</strong>
-    </div>
-
-    <div style="display:flex;gap:10px;justify-content:flex-end;">
-      <button class="crud-btn-cancel" onclick="closeKhidmahSettings()">Tutup</button>
-      <button class="crud-btn-save" onclick="applyKhidmahRefDate()">✔️ Terapkan</button>
-    </div>
-  </div>
-</div>
-
-<style>
-  #modalKhidmahSettings .crud-modal-content {
-    padding: 24px;
-    border-radius: 12px;
-  }
-</style>
-
-<script>
-// ===== Buka/Tutup Modal Pengaturan Masa Khidmah =====
-function openKhidmahSettings() {
-  const modal = document.getElementById('modalKhidmahSettings');
-  modal.style.display = 'flex';
-  
-  const refDate = getKhidmahRefDate();
-  const yyyy = refDate.getFullYear();
-  const mm = String(refDate.getMonth() + 1).padStart(2, '0');
-  const dd = String(refDate.getDate()).padStart(2, '0');
-  document.getElementById('khidmahRefDateInput').value = yyyy + '-' + mm + '-' + dd;
-  
-  updateKhidmahRefInfo();
-}
-
-function closeKhidmahSettings() {
-  document.getElementById('modalKhidmahSettings').style.display = 'none';
-}
-
-function setKhidmahRefNow() {
-  setKhidmahRefDate(new Date());
-  updateKhidmahRefInfo();
-  const refDate = getKhidmahRefDate();
-  const yyyy = refDate.getFullYear();
-  const mm = String(refDate.getMonth() + 1).padStart(2, '0');
-  const dd = String(refDate.getDate()).padStart(2, '0');
-  document.getElementById('khidmahRefDateInput').value = yyyy + '-' + mm + '-' + dd;
-}
-
-function applyKhidmahRefDate() {
-  const inputVal = document.getElementById('khidmahRefDateInput').value;
-  if (!inputVal) {
-    alert('Tanggal belum dipilih!');
-    return;
-  }
-  const d = new Date(inputVal + 'T00:00:00');
-  if (isNaN(d.getTime())) {
-    alert('Tanggal tidak valid!');
-    return;
-  }
-  setKhidmahRefDate(d);
-  updateKhidmahRefInfo();
-  
-  if (typeof renderFullTable === 'function' && lastFilteredData) {
-    renderFullTable(lastFilteredData, currentPage);
-  }
-  
-  alert('Referensi tanggal diterapkan: ' + d.toLocaleDateString('id-ID') + '\nMasa khidmah & usia akan dihitung berdasarkan tanggal ini.');
-}
-
-function updateKhidmahRefInfo() {
-  const refDate = getKhidmahRefDate();
-  const label = document.getElementById('khidmahRefLabel');
-  const badgeText = document.getElementById('khidmahRefBadgeText');
-  const badge = document.getElementById('khidmahRefBadge');
-  const now = new Date();
-  now.setHours(0,0,0,0);
-  const refDay = new Date(refDate); refDay.setHours(0,0,0,0);
-  
-  let formatted;
-  let badgeLabel;
-  let badgeBg;
-  
-  if (refDay.getTime() === now.getTime()) {
-    formatted = 'Hari Ini';
-    badgeLabel = '📅 Hari Ini';
-    badgeBg = 'background:rgba(255,255,255,0.2);';
-  } else {
-    const tomorrow = new Date(now); tomorrow.setDate(tomorrow.getDate() + 1);
-    tomorrow.setHours(0,0,0,0);
-    if (refDay.getTime() === tomorrow.getTime()) {
-      formatted = 'Besok';
-      badgeLabel = '📅 Besok';
-      badgeBg = 'background:rgba(34,197,94,0.4);';
-    } else {
-      formatted = refDate.toLocaleDateString('id-ID', { month: 'short', day: 'numeric', year: 'numeric' });
-      badgeLabel = '📅 Tanggal Ref';
-      badgeBg = 'background:rgba(255,255,255,0.2);';
-    }
-  }
-  
-  if (label) label.textContent = formatted + ' (' + refDate.toLocaleDateString('id-ID') + ')';
-  if (badgeText) badgeText.textContent = badgeLabel;
-  if (badge) badge.style.cssText = badgeBg + 'padding:4px 12px;border-radius:20px;font-size:0.78rem;cursor:pointer;transition:all 0.2s ease;border:1px solid rgba(255,255,255,0.3);';
-}
-
-// ===== Refresh semua tampilan setelah perubahan referensi =====
-function refreshAllDisplays() {
-  if (typeof renderFullTable === 'function' && lastFilteredData) {
-    renderFullTable(lastFilteredData, currentPage);
-  }
-}
-
-// Update badge pada halaman pertama kali dibuka
-document.addEventListener('DOMContentLoaded', function() {
-  updateKhidmahRefInfo();
-});
-
-// Klik di luar modal → tutup
-document.addEventListener('DOMContentLoaded', function() {
-  const modal = document.getElementById('modalKhidmahSettings');
-  if (modal) {
-    modal.addEventListener('click', function(e) {
-      if (e.target === modal) closeKhidmahSettings();
-    });
-  }
-});
-</script>
-
 </body></html>`;
 
   return { content, filename, judul, filterInfo, isGrafik };
