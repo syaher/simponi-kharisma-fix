@@ -819,6 +819,11 @@
       box-shadow: 0 6px 16px rgba(194, 47, 101, 0.35);
     }
 
+    .module-icon-badge.absensi-badge {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35);
+    }
+
     .pondok-hint-card {
       display: flex;
       align-items: center;
@@ -1584,39 +1589,73 @@ button:active {
 }
 
 
-/* Styling Absensi Table per Santri */
+/* Styling Absensi Table per Santri - Modern Amber/Orange Glassmorphism */
 #absensi-container .santri-box {
-  border: 2px solid #1a73e8;       /* bordir biru */
-  border-radius: 12px;             /* kotak santri tetap melengkung */
-  padding: 15px;
-  margin-bottom: 25px;
-  background: #ffffff;
-  box-shadow: 0 4px 10px rgba(26, 115, 232, 0.2);
+  border: 2px solid rgba(245, 158, 11, 0.45);   /* bordir amber */
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 24px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: 
+    0 8px 24px -4px rgba(15, 23, 42, 0.06),
+    0 0 16px -3px rgba(245, 158, 11, 0.15),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  transition: all 0.28s ease;
+  position: relative;
+  overflow: hidden;
 
   /* Tambahan untuk PDF A5 */
-  page-break-after: always;        /* setiap santri-box pindah halaman */
-  max-height: 194mm;               /* biar nggak melewati 1 halaman */
+  page-break-after: always;
+  max-height: 194mm;
   box-sizing: border-box;
-  overflow: hidden;                /* kalau isi lebih tinggi, sembunyikan */
+}
+
+#absensi-container .santri-box:hover {
+  border-color: rgba(245, 158, 11, 0.75);
+  box-shadow: 
+    0 16px 32px -6px rgba(15, 23, 42, 0.12),
+    0 0 24px 2px rgba(245, 158, 11, 0.25),
+    inset 0 1px 2px rgba(255, 255, 255, 1);
+  transform: translateY(-2px);
+}
+
+/* Amber aura accent inside santri-box */
+#absensi-container .santri-box::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at 50% 25%, rgba(245, 158, 11, 0.12), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+}
+
+#absensi-container .santri-box:hover::before {
+  opacity: 1;
 }
 
 
-/* Table umum */
+/* Table umum - Amber theme */
 #absensi-container table {
   width: 100%;
   border-collapse: collapse;
   text-align: center;
   margin: auto;
+  border: 1.5px solid #f59e0b;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
 }
 
-/* Header atas (nama, kelas, unit) */
+/* Header atas (nama, kelas, unit) - Amber theme */
 #absensi-container table thead tr:first-child th {
-  background: #1a73e8;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
   color: white;
-  font-size: 13px;
+  font-size: 12px;
   text-align: center;
-  border: 1px solid #1a73e8;
-  /* 🔹 Hapus sudut melengkung */
+  border: 1px solid #d97706;
   border-radius: 0;
 }
 
@@ -1626,28 +1665,29 @@ button:active {
   padding: 10px;
 }
 
-/* Header bulan (No, Bulan, Sakit, Izin, Tanpa Izin) */
+/* Header bulan (No, Bulan, Sakit, Izin, Tanpa Izin) - Amber theme */
 #absensi-container table thead tr:nth-child(3) th {
-  background: #e3f0ff;
+  background: #fef3c7;
+  color: #92400e;
   font-weight: bold;
   text-align: center;
-  border: 1px solid #1a73e8;
+  border: 1px solid #f59e0b;
 }
 
-/* Sel isi tabel */
+/* Sel isi tabel - Amber theme */
 #absensi-container table tbody td {
-  border: 1px solid #cce0ff;
-  padding: 6px;
+  border: 1px solid #fde68a;
+  padding: 8px;
   font-size: 13px;
 }
 
 
-/* Sel isi tabel */
+/* Sel isi tabel - Amber theme (centered) */
 #absensi-container table tbody td {
-  border: 1px solid #cce0ff;
-  padding: 6px;
+  border: 1px solid #fde68a;
+  padding: 8px;
   font-size: 13px;
-  text-align: center; /* default semua tetap center */
+  text-align: center;
 }
 
 
@@ -5369,66 +5409,78 @@ and (max-width:1024px){
   </div>
 </div>
 
- <!-- Absensi Module - PERBAIKAN STRUKTUR -->
+ <!-- Absensi Module - Modern Glassmorphism -->
   <div id="absensi-module" class="module-container">
     <div class="back-button" onclick="showMainGrid()">
       <i class="material-icons">arrow_back</i>
       <span>Kembali ke Menu Utama</span>
     </div>
-    
-    <h2>Data Absensi</h2>
-    
-    <div class="admin-tools">	 
-	  <button class="admin-only" onclick="window.location.href='import_excel_absensi.html'">📥 Import Excel</button>
-	  <button onclick="showAbsensiMerahTrendModule()">🔎 Detail Absen Merah</button>
 
-
-	 
-  <button
-    id="btnDownloadAbsensiPDF"
-   
-    onclick="handleDownloadAbsensiPDF()">
-    ⬇️ Download PDF
-  </button>
-</div>
-    
-    <div class="filter-row">
-      <div class="filter-group">
-        <label for="absensiSearchNama">Cari Nama:</label>
-        <input id="absensiSearchNama" placeholder="Cari Nama Santri..." oninput="loadAbsensiData()">
+    <div class="module-header-wrap">
+      <div class="module-title-left">
+        <div class="module-icon-badge absensi-badge">
+          <i class="material-icons">event_busy</i>
+        </div>
+        <div>
+          <h2>Data Absensi</h2>
+          <p class="module-subtitle">Rekapitulasi kehadiran santri per bulan</p>
+        </div>
       </div>
-      
-      <div class="filter-group">
+      <div class="module-counter-pill">
+        <span>Total Santri:</span>
+        <strong id="absensiTotalCount">0</strong>
+      </div>
+    </div>
+
+    <div class="admin-tools">
+      <button class="admin-only modern-tool-btn btn-primary" onclick="window.location.href='import_excel_absensi.html'">
+        📥 Import Excel
+      </button>
+      <button class="modern-tool-btn btn-purple" onclick="showAbsensiMerahTrendModule()">
+        🔎 Detail Absen Merah
+      </button>
+      <button id="btnDownloadAbsensiPDF" class="modern-tool-btn btn-outline" onclick="handleDownloadAbsensiPDF()">
+        ⬇️ Download PDF
+      </button>
+    </div>
+
+    <div class="modern-filter-card">
+      <div class="filter-group flex-2">
+        <label for="absensiSearchNama">Cari Nama:</label>
+        <div class="input-icon-wrap">
+          <i class="material-icons">search</i>
+          <input id="absensiSearchNama" class="modern-input" placeholder="Cari Nama Santri..." oninput="loadAbsensiData()">
+        </div>
+      </div>
+      <div class="filter-group flex-1">
         <label for="absensiSearchKelas">Kelas:</label>
-        <select id="absensiSearchKelas" onchange="loadAbsensiData()">
+        <select id="absensiSearchKelas" class="modern-select" onchange="loadAbsensiData()">
           <option value="semua">Semua Kelas</option>
         </select>
       </div>
-      
-      <div class="filter-group">
+      <div class="filter-group flex-1">
         <label for="absensiSearchUnit">Unit Ndalem:</label>
-        <select id="absensiSearchUnit" onchange="loadAbsensiData()">
+        <select id="absensiSearchUnit" class="modern-select" onchange="loadAbsensiData()">
           <option value="semua">Semua Unit</option>
         </select>
       </div>
     </div>
-    
-    <label style="margin-right:10px;">
-	  <input type="checkbox" id="filterMerahCheckbox" onchange="loadAbsensiData()"> 
-	  🔴 Absen Merah
-	</label>
 
-	<!-- ⬇️ Dropdown bulan di kanan -->
-	<select id="absensiSearchBulan" onchange="loadAbsensiData()" style="padding:4px 6px;">
-	  <option value="semua">Semua Bulan</option>
-	</select>
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
+      <label style="margin:0; font-size:0.85rem; color:#475569; font-weight:600;">
+        <input type="checkbox" id="filterMerahCheckbox" onchange="loadAbsensiData()" style="accent-color:#ef6c00;">
+        🔴 Absen Merah
+      </label>
+      <select id="absensiSearchBulan" class="modern-select" onchange="loadAbsensiData()">
+        <option value="semua">Semua Bulan</option>
+      </select>
+    </div>
 
-    
-    <div id="absensi-container" style="margin-top: 20px;"></div>
+    <div id="absensi-container" class="modern-table-card" style="margin-top: 0;"></div>
     
     <!-- Kontrol Pagination -->
-    <div id="absensiPaginationControls" style="margin-top: 20px; text-align:center;"></div>
-  </div> <!-- Penutup yang benar untuk absensi-module -->
+    <div id="absensiPaginationControls" class="modern-pagination-bar"></div>
+  </div> <!-- Penutup absensi-module -->
   
 	<!-- Popup Modal Grafik Absensi -->
 	<div id="absensiChartModal" class="modal">
@@ -5447,15 +5499,22 @@ and (max-width:1024px){
     <span>Kembali ke Absensi</span>
   </div>
 
-  <h2>Analisis & Progres Absen Merah</h2>
+  <div class="module-header-wrap">
+    <div class="module-title-left">
+      <div class="module-icon-badge absensi-badge">
+        <i class="material-icons">trending_up</i>
+      </div>
+      <div>
+        <h2>Analisis &amp; Progres Absen Merah</h2>
+        <p class="module-subtitle">Detail santri dengan status absensi merah</p>
+      </div>
+    </div>
+  </div>
 
-  <div class="admin-tools" style="margin-bottom:8px;">   
-    <button onclick="openAbsensiChart()">📊 Lihat Grafik</button> <!-- tetap buka chart popup -->
-	<button class="admin-only" id="btnDownloadAbsensiMerahPDF" onclick="handleDownloadAbsensiMerahPDF()">
-  ⬇️ Download
-</button>
-
- </div>
+  <div class="admin-tools" style="margin-bottom:16px;">   
+    <button class="modern-tool-btn btn-primary" onclick="openAbsensiChart()">📊 Lihat Grafik</button>
+    <button class="modern-tool-btn btn-outline admin-only" id="btnDownloadAbsensiMerahPDF" onclick="handleDownloadAbsensiMerahPDF()">⬇️ Download</button>
+  </div>
 
 <div style="margin:8px 0; display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
 
@@ -8160,7 +8219,7 @@ function renderAbsensiTablePage(
   if (paginationTarget) paginationTarget.innerHTML = '';
 
   if (!santriList.length) {
-    container.innerHTML = `<div style="text-align:center; padding:18px;">Tidak ada data santri</div>`;
+    container.innerHTML = `<div class="table-empty-cell"><i class="material-icons">event_busy</i><p>Tidak ada data santri</p></div>`;
     if (paginationTarget) {
       paginationTarget.innerHTML = `<div style="text-align:center; padding:8px;">Halaman ${page} dari ${totalPages}</div>`;
     }
@@ -8183,14 +8242,14 @@ function renderAbsensiTablePage(
           const a = absensiMap[bulan] || { sakit: 0, izin: 0, tanpaIzin: 0 };
           return `
             <tr>              
-              <td style="text-align:left;">${bulan}</td>
-              <td>${a.sakit}</td>
-              <td>${a.izin}</td>
-              <td class="${a.tanpaIzin >= 3 ? 'merah' : ''}">${a.tanpaIzin}</td>
+              <td style="border:1px solid #fde68a; text-align:left;">${bulan}</td>
+              <td style="border:1px solid #fde68a;">${a.sakit}</td>
+              <td style="border:1px solid #fde68a;">${a.izin}</td>
+              <td style="border:1px solid #fde68a;" class="${a.tanpaIzin >= 3 ? 'merah' : ''}">${a.tanpaIzin}</td>
             </tr>
           `;
         }).join('')
-      : '<tr><td colspan="5">Belum ada data absensi</td></tr>';
+      : '<tr><td colspan="5" style="border:1px solid #fde68a; padding:12px; color:#92400e;">Belum ada data absensi</td></tr>';
 
     const realImg = santri.Foto || placeholderImg;
 
@@ -8201,41 +8260,41 @@ function renderAbsensiTablePage(
       <table style="width:100%; margin-bottom:5px; border-collapse:collapse; text-align:center; border:1px solid #cce0ff;">
         <thead>
           <tr>
-            <th style="border:1px solid #cce0ff;">No</th>
-            <th style="border:1px solid #cce0ff;">Foto</th>
-            <th style="border:1px solid #cce0ff;">Nama</th>
-            <th style="border:1px solid #cce0ff;">Kls</th>
-            <th style="border:1px solid #cce0ff;">Bag</th>
-            <th style="border:1px solid #cce0ff;">Unit</th>
+            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">No</th>
+            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Foto</th>
+            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Nama</th>
+            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Kls</th>
+            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Bag</th>
+            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Unit</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>${(page - 1) * pageSize + i + 1}</td>
-            <td>
+            <td style="border:1px solid #fde68a;">${(page - 1) * pageSize + i + 1}</td>
+            <td style="border:1px solid #fde68a;">
               <img 
                 src="${placeholderImg}" 
                 data-src="${realImg}" 
-                style="width:55px; height:70px; object-fit:cover; border:1px solid #cce0ff; border-radius:4px; display:block; margin:auto;"
+                style="width:55px; height:70px; object-fit:cover; border:1px solid #f59e0b; border-radius:6px; display:block; margin:auto; box-shadow:0 2px 8px rgba(245,158,11,0.15);"
                 class="lazy-absensi-foto"
               >
             </td>
-            <td style="text-align:left;">${santri.Nama_Lengkap ?? '-'}</td>
-            <td>${santri.Kelas ?? '-'}</td>
-            <td>${santri.Bagian ?? '-'}</td>
-            <td>${santri.Unit_Ndalem ?? '-'}</td>
+            <td style="border:1px solid #fde68a; text-align:left; font-weight:600; color:#0f172a;">${santri.Nama_Lengkap ?? '-'}</td>
+            <td style="border:1px solid #fde68a;">${santri.Kelas ?? '-'}</td>
+            <td style="border:1px solid #fde68a;">${santri.Bagian ?? '-'}</td>
+            <td style="border:1px solid #fde68a;">${santri.Unit_Ndalem ?? '-'}</td>
           </tr>
         </tbody>
       </table>
 
       <!-- Absensi -->
-      <table style="width:100%; border-collapse:collapse; text-align:center; border:1px solid #cce0ff;">
+      <table style="width:100%; border-collapse:collapse; text-align:center; border:1.5px solid #f59e0b; border-radius:12px; overflow:hidden; background:#ffffff;">
         <thead>
           <tr>			
-            <th style="border:1px solid #cce0ff;">Bulan</th>
-            <th style="border:1px solid #cce0ff;">Sakit</th>
-            <th style="border:1px solid #cce0ff;">Izin</th>
-            <th style="border:1px solid #cce0ff;">Tanpa Izin</th>
+            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Bulan</th>
+            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Sakit</th>
+            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Izin</th>
+            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Tanpa Izin</th>
           </tr>
         </thead>
         <tbody>${absensiHtml}</tbody>
@@ -8276,10 +8335,10 @@ function renderAbsensiTablePage(
   // --- Pagination ---
   if (paginationTarget) {
     paginationTarget.innerHTML = '';
-    paginationTarget.className = 'pagination';
+    paginationTarget.className = 'modern-pagination-bar';
 
     const info = document.createElement('div');
-    info.className = 'pagination-info';
+    info.className = 'modern-pagination-info';
     const totalRecordsCount = Number.isInteger(totalRecords)
       ? totalRecords
       : (allSantriData || []).filter(s => s.Status && String(s.Status).toLowerCase() === 'aktif').length;
@@ -8289,7 +8348,7 @@ function renderAbsensiTablePage(
     paginationTarget.appendChild(info);
 
     const controls = document.createElement('div');
-    controls.className = 'pagination-controls';
+    controls.className = 'modern-pagination-controls';
 
     if (page > 1) {
       const prev = document.createElement('button');
@@ -8328,9 +8387,10 @@ function renderAbsensiTablePage(
     style.id = 'absensi-merah-style';
     style.textContent = `
       .merah {
-        background-color: #ffcccc !important;
-        color: #cc0000 !important;
+        background-color: #fef3c7 !important;
+        color: #92400e !important;
         font-weight: bold;
+        border: 1px solid #f59e0b !important;
       }
     `;
     document.head.appendChild(style);
