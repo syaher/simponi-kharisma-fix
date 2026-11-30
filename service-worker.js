@@ -7,7 +7,7 @@
    baru terlihat setelah hard reload berjam-jam kemudian).
    ===================================================== */
 
-const VERSION = "v24";
+const VERSION = "v25";
 const CACHE_NAME = `kharisma-cache-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
 
