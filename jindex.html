@@ -36,8 +36,13 @@
   <!-- IndexedDB -->
   <script src="https://cdn.jsdelivr.net/npm/idb@7/build/umd.js"></script>
 
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <!-- PWA manifest & meta -->
-  <meta name="theme-color" content="#2b6cb0">
+  <meta name="theme-color" content="#080d1a">
   <link rel="manifest" href="/manifest.json">
 
   <!-- Icons -->
@@ -77,24 +82,34 @@
     }
 
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       line-height: 1.6;
-      color: #333;
-      background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+      color: #1e293b;
+      background: #080d1a;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.16) 0px, transparent 45%),
+        radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.16) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.10) 0px, transparent 50%),
+        radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+      background-attachment: fixed;
       min-height: 100vh;
       padding: 16px;
     }
 
-    /* Header modern dengan gradient biru */
+    /* Header modern glassmorphism */
     .app-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 25px;
-      padding: 14px 18px;
-      background: linear-gradient(135deg, #1a73e8 0%, #3f51b5 100%);
+      margin-bottom: 14px;
+      padding: 14px 20px;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: var(--border-radius);
-      box-shadow: var(--box-shadow);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
       color: white;
     }
 
@@ -107,123 +122,129 @@
     .app-logo-img {
       height: 42px;
       width: 42px;
-      border-radius: 10px;
+      border-radius: 12px;
       object-fit: contain;
-      background: white;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       padding: 3px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
     }
 
     .app-title {
-      font-size: 1.4rem;
-      font-weight: bold;
-      color: white;
-      text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(180deg, #ffffff 40%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none;
     }
 
-    .logout-btn {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 20px;
-      padding: 8px 14px;
-      color: white;
-      font-weight: 500;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: var(--transition);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-    }
-
-    .logout-btn:hover {
-      background: rgba(255, 255, 255, 0.3);
-      transform: scale(1.05);
-    }
-
-    /* Grid Layout Modern - 2 kolom, 4 baris dengan warna penuh */
+    /* Grid Layout Modern */
     .grid-container {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      
       gap: 16px;
       margin-bottom: 20px;
     }
 
-    .grid-item {
-      border-radius: var(--border-radius);
-      padding: 20px 12px;
+    /* Category Divider Glass Pill */
+    .category-divider {
       text-align: center;
-      box-shadow: var(--box-shadow);
-      transition: var(--transition);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 7px 14px;
+      border-radius: 20px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .grid-item {
+      border-radius: 20px;
+      padding: 22px 12px;
+      text-align: center;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 120px;
+      min-height: 125px;
       position: relative;
       overflow: hidden;
       color: white;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .grid-item::before {
       content: '';
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(135deg, var(--item-color-1), var(--item-color-2));
-      z-index: -1;
-      transition: var(--transition);
+      inset: 0;
+      background: radial-gradient(circle at 50% 25%, var(--item-color-2), transparent 70%),
+                  linear-gradient(135deg, rgba(255,255,255,0.04), transparent);
+      opacity: 0.65;
+      z-index: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
     }
 
     .grid-item:hover::before {
-      transform: scale(1.05);
+      opacity: 0.95;
+      transform: scale(1.1);
     }
 
     .grid-item:hover {
       transform: translateY(-5px);
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      border-color: rgba(255, 255, 255, 0.3);
+      box-shadow: 0 16px 35px -8px rgba(0, 0, 0, 0.5), 0 0 25px var(--item-color-2);
     }
 
     /* Bordir melingkar pada ikon */
 	.grid-item i {
-	  font-size: 2rem;
-	  margin-bottom: 10px;
-	  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
-	  transition: var(--transition);
+	  position: relative;
+	  z-index: 1;
+	  font-size: 2.1rem;
+	  margin-bottom: 12px;
+	  transition: all 0.25s ease;
 	  display: flex;
 	  align-items: center;
 	  justify-content: center;
-	  width: 50px;
-	  height: 50px;
-	  border-radius: 50%;
-	  background: rgba(255, 255, 255, 0.2);
-	  backdrop-filter: blur(5px);
-	  border: 2px solid rgba(255, 255, 255, 0.3);
-	  box-shadow: 
-		inset 0 0 10px rgba(255, 255, 255, 0.3),
-		0 0 15px rgba(0, 0, 0, 0.2);
+	  width: 54px;
+	  height: 54px;
+	  border-radius: 16px;
+	  background: rgba(255, 255, 255, 0.1);
+	  backdrop-filter: blur(10px);
+	  -webkit-backdrop-filter: blur(10px);
+	  border: 1px solid rgba(255, 255, 255, 0.2);
+	  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 	}
 
 	.grid-item:hover i {
-	  transform: scale(1.15);
-	  background: rgba(255, 255, 255, 0.25);
-	  border-color: rgba(255, 255, 255, 0.5);
-	  box-shadow: 
-		inset 0 0 15px rgba(255, 255, 255, 0.4),
-		0 0 20px rgba(0, 0, 0, 0.3);
+	  transform: scale(1.12);
+	  background: rgba(255, 255, 255, 0.2);
+	  border-color: rgba(255, 255, 255, 0.4);
+	  box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
 	}
 
     .grid-item span {
+      position: relative;
+      z-index: 1;
       font-weight: 600;
-      font-size: 0.9rem;
-      text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+      color: #f1f5f9;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.4);
       transition: var(--transition);
     }
 
@@ -384,10 +405,13 @@
     /* Module containers */
     .module-container { 
       display: none; 
-      background: white;
-      border-radius: var(--border-radius);
-      padding: 16px;
-      box-shadow: var(--box-shadow);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
       margin-bottom: 20px;
     }
     
@@ -1505,11 +1529,14 @@ button:active {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: white;
-  padding: 10px 14px;
-  margin: -10px 0 15px 0;
-  border-radius: 10px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 10px 18px;
+  margin: 0 0 20px 0;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
 }
 
 .user-left {
@@ -1533,30 +1560,48 @@ button:active {
 }
 
 #userRoleText {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #1a73e8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  padding: 2px 8px;
+  border-radius: 12px;
+  display: inline-block;
+  width: fit-content;
+  margin-bottom: 2px;
 }
 
-
 #userEmail {
-  font-size: 0.8rem;
-  color: #555;
+  font-size: 0.82rem;
+  color: #94a3b8;
 }
 
 .logout-btn {
-  background: #e53935;
-  color: #fff;
-  border: none;
-  padding: 6px 14px;
-  border-radius: 6px;
-  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .logout-btn:hover {
-  background: #c62828;
+  background: rgba(239, 68, 68, 0.3);
+  color: #ffffff;
+  border-color: rgba(239, 68, 68, 0.6);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
 }
 
 /* ===== Modal Form Admin ===== */
@@ -1675,22 +1720,25 @@ button:active {
   top: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0,0,0,0.5);
+  background-color: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 /* Kotak modal */
 .crud-modal-content {
   background: #fff;
   margin: 30px auto;
-  padding: 20px;
-  border-radius: 10px;
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
   width: 95%;
   max-width: 700px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4);
   position: relative;
-  animation: crud-fadeIn 0.3s ease;
+  animation: crud-fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Animasi */
@@ -2639,15 +2687,18 @@ button:active {
 .inventaris-tab-content.active { display:block; }
 
 .app-footer {
-  background: #ffffff;                     /* putih */
-  padding: 1rem 0.75rem;                   /* jarak dalam */
-  border-radius: 16px;                     /* biar mengikuti style app */
-  box-shadow: 0 4px 20px rgba(0,0,0,0.05); /* shadow halus */
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1rem 0.75rem;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
   display: flex;
-  justify-content: center;                 /* center kanan–kiri */
+  justify-content: center;
   align-items: center;
-  flex-wrap: wrap;                         /* biar responsif */
-  gap: 0.75rem;                            /* jarak antar badge */
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-top: 1.5rem;
 }
 
@@ -4368,7 +4419,7 @@ and (max-width:1024px){
 
   <!-- ===== UTAMA ===== -->
 <div style="grid-column: 1/-1;">
-  <div style="text-align:center; font-weight:700; background:#e0e0e0; padding:8px; border-radius:8px;">
+  <div class="category-divider">
     UMUM
   </div>
 </div>
@@ -4406,7 +4457,7 @@ and (max-width:1024px){
 
   <!-- ===== PENDIDIKAN ===== -->
 <div style="grid-column: 1/-1; margin-top: 15px;">
-  <div style="text-align:center; font-weight:700; background:#e0e0e0;  padding:8px; border-radius:8px;">
+  <div class="category-divider">
     PENDIDIKAN
   </div>
 </div>
@@ -4438,7 +4489,7 @@ and (max-width:1024px){
 
   <!-- ===== KOORDINATOR UNIT ===== -->
 <div style="grid-column: 1/-1; margin-top: 15px;">
-  <div style="text-align:center; font-weight:700; background:#e0e0e0; padding:8px; border-radius:8px;">
+  <div class="category-divider">
     KOORDINATOR UNIT
   </div>
 </div>
@@ -4451,7 +4502,7 @@ and (max-width:1024px){
 
   <!-- ===== KEAMANAN ===== -->
 <div style="grid-column: 1/-1; margin-top: 15px;">
-  <div style="text-align:center; font-weight:700; background:#e0e0e0; padding:8px; border-radius:8px;">
+  <div class="category-divider">
     KEAMANAN
   </div>
 </div>
