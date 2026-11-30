@@ -809,6 +809,30 @@
       box-shadow: 0 6px 16px rgba(147, 51, 234, 0.35);
     }
 
+    .module-icon-badge.santri-badge {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+
+    .santri-table-photo {
+      width: 50px;
+      height: 65px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      display: block;
+      margin: 0 auto;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      background: #f1f5f9;
+    }
+
+    .santri-table-photo:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+    }
+
     .penasehat-table-photo {
       width: 52px;
       height: 68px;
@@ -5077,46 +5101,49 @@ and (max-width:1024px){
     <span>Kembali ke Menu Utama</span>
   </div>
   
-  <h2>Data Siswa</h2>
+  <div class="module-header-wrap">
+    <div class="module-title-left">
+      <div class="module-icon-badge santri-badge">
+        <i class="material-icons">school</i>
+      </div>
+      <div>
+        <h2>Data Siswa</h2>
+        <p class="module-subtitle">Pangkalan Data Santri Aktif Pondok Pesantren Lirboyo</p>
+      </div>
+    </div>
+    <div class="module-counter-pill">
+      <span>Total Siswa Aktif:</span>
+      <strong id="santri-total-number">0</strong>
+    </div>
+  </div>
   
   <!-- Tab Navigation -->
   <div class="tab-nav">
-    <div class="tab-item active" data-tab="kartu">Tampilan Kartu</div>
-    <div class="tab-item" data-tab="data">Data Lengkap</div>
+    <div class="tab-item active" data-tab="kartu"><i class="material-icons" style="font-size:18px;vertical-align:middle;margin-right:4px;">view_module</i> Tampilan Kartu</div>
+    <div class="tab-item" data-tab="data"><i class="material-icons" style="font-size:18px;vertical-align:middle;margin-right:4px;">table_chart</i> Data Lengkap</div>
   </div>
   
   <!-- Filter Section -->
-  <div class="filter-row">
-    <div class="filter-group">
-      <label for="searchNama">Cari Nama:</label>
-      <input id="searchNama" placeholder="Cari Nama Santri..." oninput="filterSantri()">
-        <!-- ✅ TOTAL COUNT DI BAWAH INPUT PENCARIAN -->
-    <div id="santri-total-count" style="
-      margin-top: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #1a73e8;
-      background: #e8f0fe;
-      padding: 4px 12px;
-      border-radius: 10px;
-      display: inline-block;
-      border: 1px solid #c5d8f0;
-    ">
-      Total Siswa Aktif: <span id="santri-total-number" style="background: #1a73e8; color: white; padding: 0 10px; border-radius: 12px;">0</span>
+  <div class="modern-filter-card">
+    <div class="filter-group flex-2">
+      <label for="searchNama">Pencarian Nama Siswa</label>
+      <div class="input-icon-wrap">
+        <i class="material-icons">search</i>
+        <input id="searchNama" class="modern-input" placeholder="Ketik nama santri..." oninput="filterSantri()">
+      </div>
     </div>
   </div>
-	
-    
-    <div class="filter-group">
-  <label>Kelas:</label>
-  <div id="filterKelas" class="checkbox-group"></div>
-</div>
-
-<div class="filter-group">
-  <label>Unit Ndalem:</label>
-  <div id="filterUnit" class="checkbox-group"></div>
-</div>
-
+  
+  <!-- Checkbox Filters -->
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; margin-bottom:18px;">
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px 16px;">
+      <label style="font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:8px; display:block;">Filter Kelas:</label>
+      <div id="filterKelas" class="checkbox-group"></div>
+    </div>
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px 16px;">
+      <label style="font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:8px; display:block;">Filter Unit Ndalem:</label>
+      <div id="filterUnit" class="checkbox-group"></div>
+    </div>
   </div>
   
 
@@ -5125,33 +5152,33 @@ and (max-width:1024px){
     <div id="santri-container"></div>
   </div>
   
- <!-- Tambahkan tombol Validasi di bagian Admin Tools Data Lengkap -->
+ <!-- Data Lengkap Tab -->
 <div id="tab-data" class="tab-content">
   <!-- Admin Tools khusus Data Lengkap -->
-  <div class="admin-tools">
-    <button class="admin-only" onclick="openAddSantri()">➕ Tambah</button>
-    <!-- Ganti tombol -->
-    <button id="btnSantriPDF" class="admin-only" onclick="handleDownloadSantri('pdf')">
-      Download Full
+  <div class="admin-tools" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
+    <button class="admin-only modern-tool-btn btn-primary" onclick="openAddSantri()">➕ Tambah</button>
+    <button id="btnSantriPDF" class="admin-only modern-tool-btn btn-outline" onclick="handleDownloadSantri('pdf')">
+      📄 Download Full
     </button>
-    <button id="btnSantriCustom" class="admin-only" onclick="handleDownloadSantri('pdfcustom')">
-      Laporan Ndalem
+    <button id="btnSantriCustom" class="admin-only modern-tool-btn btn-outline" onclick="handleDownloadSantri('pdfcustom')">
+      📋 Laporan Ndalem
     </button>
-    <button id="btnSantriKoordinasi" class="admin-only" onclick="handleDownloadSantri('pdfkoordinasi')">Koordinasi</button>
-    <!-- TOMBOL VALIDASI BARU -->
-    <button id="btnSantriValidasi" class="admin-only" onclick="openValidasiModal()">Validasi</button>
-    <button class="admin-only khidmah-btn" onclick="openKhidmahSettings()" title="Atur Masa Khidmah">⚙️ Pengaturan Masa Khidmah</button>
+    <button id="btnSantriKoordinasi" class="admin-only modern-tool-btn btn-outline" onclick="handleDownloadSantri('pdfkoordinasi')">🤝 Koordinasi</button>
+    <button id="btnSantriValidasi" class="admin-only modern-tool-btn btn-purple" onclick="openValidasiModal()">📋 Validasi</button>
+    <button class="admin-only modern-tool-btn btn-outline khidmah-btn" onclick="openKhidmahSettings()" title="Atur Masa Khidmah">⚙️ Pengaturan Masa Khidmah</button>
   </div>
 
     <!-- Table -->
-    <div class="data-table-container">
-      <div id="santri-table-container"></div>
-    </div>
+    <div class="modern-table-card">
+      <div class="modern-table-responsive">
+        <div id="santri-table-container"></div>
+      </div>
 
-    <!-- Pagination -->
-    <div class="pagination">
-      <div id="paginationInfo" class="pagination-info">Menampilkan 0 data</div>
-      <div id="paginationControls" class="pagination-controls"></div>
+      <!-- Pagination -->
+      <div class="modern-pagination-bar">
+        <div id="paginationInfo" class="modern-pagination-info">Menampilkan 0 data</div>
+        <div id="paginationControls" class="modern-pagination-controls"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -7528,7 +7555,7 @@ async function renderFullTable(data, page = 1) {
     const paginatedData = activeData.slice(start, end);
 
     const table = document.createElement('table');
-    table.className = 'data-table';
+    table.className = 'modern-table';
 
     const thead = document.createElement('thead');
     const headerRow = document.createElement('tr');
@@ -7542,10 +7569,20 @@ async function renderFullTable(data, page = 1) {
     headers.forEach(h => {
       const th = document.createElement('th');
       th.textContent = h;
+      if (h === 'No') {
+        th.style.width = '50px';
+        th.style.textAlign = 'center';
+      } else if (h === 'Foto') {
+        th.style.width = '70px';
+        th.style.textAlign = 'center';
+      } else if (h === 'Aksi') {
+        th.style.width = '70px';
+        th.style.textAlign = 'center';
+      }
       th.classList.add('sortable');
       th.dataset.column = h;
       if (h === 'Nama') th.classList.add('nama'); // ✅ sticky Nama
-      if (h !== 'Aksi') th.onclick = () => sortTableBy(h);
+      if (h !== 'Aksi' && h !== 'No' && h !== 'Foto') th.onclick = () => sortTableBy(h);
 
       const indicator = document.createElement('span');
       indicator.className = 'sort-indicator';
@@ -7559,32 +7596,37 @@ async function renderFullTable(data, page = 1) {
     const tbody = document.createElement('tbody');
     paginatedData.forEach((santri, idx) => {
       const tr = document.createElement('tr');
-      const imgUrl = santri.Foto || 'https://i.imgur.com/WyCoOTv.png';
+      const rawImg = santri.Foto;
+      const imgUrl = rawImg ? escapeHtmlSafe(rawImg) : 'https://i.imgur.com/WyCoOTv.png';
+      const fotoCell = `<img src="${imgUrl}" alt="${escapeHtmlSafe(santri.Nama_Lengkap || 'Santri')}" class="santri-table-photo" loading="lazy" onclick="event.stopPropagation(); openPenasehatPreview('${imgUrl}')" title="Klik untuk perbesar foto" onerror="this.onerror=null;this.src='https://i.imgur.com/WyCoOTv.png'">`;
+
+      const usiaText = calculateUsia(santri.Tgl_Lahir, getKhidmahRefDate());
+      const masaText = calculateMasaKhidmah(santri.Mulai_Ngabdi, getKhidmahRefDate());
 
       tr.innerHTML = `
-        <td>${start + idx + 1}</td>
-        <td><img src="${imgUrl}" alt="${santri.Nama_Lengkap || 'Santri'}"></td>
-        <td class="nama">${santri.Nama_Lengkap || '-'}</td>
-        <td>${santri.Kelas || '-'}</td>
-        <td>${santri.Bagian || '-'}</td>
-        <td>${santri.Asal_Daerah || '-'}</td>
-        <td>${santri.Himpunan || '-'}</td>
-        <td>${santri.Kamar || '-'}</td>
-        <td>${santri.Unit_Ndalem || '-'}</td>
-        <td>${santri.Posisi_Tugas || '-'}</td>
-        <td>${santri.Shift || '-'}</td>
-        <td>${santri.Jam_Tugas || '-'}</td>
-		<td>${calculateUsia(santri.Tgl_Lahir, getKhidmahRefDate())}</td>
-        <td>${calculateMasaKhidmah(santri.Mulai_Ngabdi, getKhidmahRefDate())}</td>
-		<td>${santri.ngaji?.tempat_ngaji || '-'}</td>
-		<td>${santri.ngaji?.Kelas_ngaji || '-'}</td>
+        <td style="text-align:center;"><span class="table-num-pill">${start + idx + 1}</span></td>
+        <td style="text-align:center;">${fotoCell}</td>
+        <td class="nama guru-name-cell"><strong>${escapeHtmlSafe(santri.Nama_Lengkap || '-')}</strong></td>
+        <td><span class="badge-pill badge-blue">${escapeHtmlSafe(santri.Kelas || '-')}</span></td>
+        <td><span class="badge-pill badge-emerald">${escapeHtmlSafe(santri.Bagian || '-')}</span></td>
+        <td>${escapeHtmlSafe(santri.Asal_Daerah || '-')}</td>
+        <td><span class="badge-pill badge-slate">${escapeHtmlSafe(santri.Himpunan || '-')}</span></td>
+        <td><span class="badge-pill badge-slate"><i class="material-icons" style="font-size:12px;vertical-align:middle;margin-right:2px;">meeting_room</i>${escapeHtmlSafe(santri.Kamar || '-')}</span></td>
+        <td><span class="badge-pill badge-purple">${escapeHtmlSafe(santri.Unit_Ndalem || '-')}</span></td>
+        <td>${escapeHtmlSafe(santri.Posisi_Tugas || '-')}</td>
+        <td>${escapeHtmlSafe(santri.Shift || '-')}</td>
+        <td>${escapeHtmlSafe(santri.Jam_Tugas || '-')}</td>
+        <td><span class="badge-pill badge-slate">🎂 ${escapeHtmlSafe(usiaText)}</span></td>
+        <td><span class="badge-pill badge-amber">📅 ${escapeHtmlSafe(masaText)}</span></td>
+        <td>${escapeHtmlSafe(santri.ngaji?.tempat_ngaji || '-')}</td>
+        <td>${escapeHtmlSafe(santri.ngaji?.Kelas_ngaji || '-')}</td>
       `;
 
       if (userRole === "admin") {
         const td = document.createElement("td");
+        td.style.textAlign = "center";
         td.innerHTML = `
-          <button onclick="openEditSantri(${santri.id})">✏️ Edit</button>
-         
+          <button class="table-action-btn btn-edit" onclick="openEditSantri(${santri.id})" title="Edit Santri">✏️</button>
         `;
         tr.appendChild(td);
       }
