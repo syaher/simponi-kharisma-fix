@@ -5,24 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <link rel="icon" type="image/png" href="icons/logo.png">
   <!-- FONT ARAB MODERN DENGAN KASHIDA -->
-  <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Scheherazade+New&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Scheherazade+New&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
 <!-- PDF-LIB v1.17.1 (supports registerFontkit) -->
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 
 <!-- FONTKIT untuk dukungan font Arab -->
-<script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.0.0/dist/fontkit.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.0.0/dist/fontkit.umd.min.js"></script>
 
 
   <title>Setoran Harian - KHUDAMA' KHARISMA</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- ====== JS PDF LIBRARIES ====== -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="fonts/Amiri-Regular-normal.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script defer src="fonts/Amiri-Regular-normal.js"></script>
   
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 
 
   <meta name="theme-color" content="#1565c0">
@@ -4254,12 +4254,27 @@ textarea:focus {
 const SUPABASE_URL = "https://oflkibeaesvwzdzyvdfy.supabase.co"; // 🔹 ganti sesuai milikmu
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mbGtpYmVhZXN2d3pkenl2ZGZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ4NDIyOTQsImV4cCI6MjA3MDQxODI5NH0.MMcdx7g54R9kqFdfkDPP57gNPCnxGLKWHhexTAcJ2io"; // 🔹 ganti juga
 
-const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let client;
 
 document.addEventListener("DOMContentLoaded", async () => {
   const loadingScreen = document.getElementById("loadingScreen");
   const mainContent = document.getElementById("mainContent");
   const form = document.getElementById("santriForm");
+  const showLoadError = (error) => {
+    console.error("Gagal memuat halaman harian:", error);
+    const spinner = loadingScreen.querySelector(".spinner");
+    const message = loadingScreen.querySelector("p");
+    if (spinner) spinner.style.display = "none";
+    if (message) message.textContent = "Gagal memuat data. Periksa koneksi lalu muat ulang halaman.";
+  };
+
+  try {
+    if (!window.supabase?.createClient) throw new Error("Supabase JS gagal dimuat.");
+    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  } catch (error) {
+    showLoadError(error);
+    return;
+  }
 
   const unitSelect = document.getElementById("unit");
   const namaSelect = document.getElementById("nama");
@@ -4331,8 +4346,7 @@ const SOROGAN_UNIT_PER_LOAD = 5;
       loadingScreen.style.display = "none";
       mainContent.style.display = "block";
     } catch (err) {
-      console.error("Init Error:", err);
-      alert("Gagal memuat data awal");
+      showLoadError(err);
     }
   }
 

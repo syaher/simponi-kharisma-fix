@@ -4,20 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>UBK & UBQ - Khudama' Kharisma</title>
+  <style>
+    #pageStartupLoader { position: fixed; inset: 0; z-index: 20000; display: flex; align-items: center; justify-content: center; gap: 12px; background: #f5f7fb; color: #1a73e8; font: 600 1rem system-ui, sans-serif; }
+    #pageStartupLoader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s ease, visibility .2s ease; }
+    #pageStartupLoader .startup-spinner { width: 24px; height: 24px; border: 3px solid #bfdbfe; border-top-color: #1a73e8; border-radius: 50%; animation: startup-spin .8s linear infinite; }
+    @keyframes startup-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #pageStartupLoader .startup-spinner { animation: none; } }
+  </style>
   
   <link rel="icon" type="image/png" href="icons/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" media="print" onload="this.media='all'">
   
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
-  <script>
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -781,6 +785,10 @@
   </style>
 </head>
 <body>
+<div id="pageStartupLoader" role="status" aria-live="polite">
+  <span class="startup-spinner" aria-hidden="true"></span>
+  <span>Memuat data UBK &amp; UBQ...</span>
+</div>
 <div id="ubkubq-module" class="module-container">
   <div class="back-button" onclick="goBackToMain()">
     <i class="material-icons">arrow_back</i>
@@ -1005,7 +1013,7 @@
 // ==================== SUPABASE CONFIG ====================
 const SUPABASE_URL = "https://oflkibeaesvwzdzyvdfy.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mbGtpYmVhZXN2d3pkenl2ZGZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ4NDIyOTQsImV4cCI6MjA3MDQxODI5NH0.MMcdx7g54R9kqFdfkDPP57gNPCnxGLKWHhexTAcJ2io";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let supabaseClient;
 
 // ==================== GLOBAL ====================
 let allSantri = [], allPenasehat = [], allUnit = [], allPengaturan = [], allNadhomKelas = [];
@@ -3177,8 +3185,32 @@ window.goBackToMain = function() { window.location.href = 'jindex.html'; };
 window.closeModalNilai = function() { document.getElementById('modalNilai').style.display = 'none'; };
 window.closeModalSoal = function() { document.getElementById('modalSoal').style.display = 'none'; };
 window.updateUbqFinalGrade = updateUbqFinalGrade;
-async function init() { await loadMasterData(); await populateFilters(); await loadNilai('ubk'); await loadNilai('ubq'); await loadSoal('ubk'); await loadSoal('ubq'); initTabs(); const adminOnly = document.querySelectorAll('.admin-only'); if (!isAdmin()) adminOnly.forEach(el => el.style.display = 'none'); else adminOnly.forEach(el => el.style.display = 'inline-flex'); }
-init();
+async function init() {
+  const startupLoader = document.getElementById('pageStartupLoader');
+  try {
+    if (!window.supabase?.createClient) throw new Error('Supabase JS gagal dimuat.');
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    if (window.pdfjsLib?.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+    }
+    await loadMasterData();
+    await populateFilters();
+    await loadNilai('ubk');
+    await loadNilai('ubq');
+    await loadSoal('ubk');
+    await loadSoal('ubq');
+    initTabs();
+    const adminOnly = document.querySelectorAll('.admin-only');
+    if (!isAdmin()) adminOnly.forEach(el => el.style.display = 'none');
+    else adminOnly.forEach(el => el.style.display = 'inline-flex');
+  } catch (error) {
+    console.error('Gagal memuat data awal UBK/UBQ:', error);
+    showToast('Gagal memuat data awal. Periksa koneksi lalu muat ulang halaman.', true);
+  } finally {
+    startupLoader?.classList.add('is-hidden');
+  }
+}
+document.addEventListener('DOMContentLoaded', init, { once: true });
 </script>
 </body>
 </html>

@@ -1689,11 +1689,7 @@ button:active {
     inset 0 1px 1px rgba(255, 255, 255, 0.9);
   transition: all 0.28s ease;
   position: relative;
-  overflow: hidden;
-
-  /* Tambahan untuk PDF A5 */
-  page-break-after: always;
-  max-height: 194mm;
+  overflow: visible;
   box-sizing: border-box;
 }
 
@@ -2792,6 +2788,12 @@ button:active {
     width: 95%;              /* lebih kecil, ada ruang kanan–kiri */
     margin-left: auto;       /* center horizontal */
     margin-right: auto;
+  }
+
+  #absensi-container .santri-box {
+    page-break-after: always;
+    max-height: 194mm;
+    overflow: hidden;
   }
 }
 
@@ -5274,6 +5276,85 @@ and (max-width:1024px){
   body .modern-select:focus {
     border-color: #818cf8;
     box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+  }
+}
+
+@media screen and (max-width: 768px) {
+  #absensi-container .santri-box {
+    padding: 10px;
+  }
+
+  #absensi-container .santri-identity-table {
+    display: block;
+    width: 100% !important;
+    table-layout: fixed;
+  }
+
+  #absensi-container .santri-identity-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  #absensi-container .santri-identity-table tbody {
+    display: block;
+  }
+
+  #absensi-container .santri-identity-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  #absensi-container .santri-identity-table tbody td {
+    display: block;
+    min-width: 0;
+    padding: 8px !important;
+    text-align: left !important;
+    font-size: 0.9rem !important;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  #absensi-container .santri-identity-table tbody td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 3px;
+    color: #475569;
+    font-size: 0.8em;
+    font-weight: 600;
+  }
+
+  #absensi-container .santri-identity-table .santri-photo-cell {
+    grid-column: 1 / -1;
+    text-align: center !important;
+  }
+
+  #absensi-container .santri-identity-table .santri-photo-cell::before {
+    text-align: left;
+  }
+
+  #absensi-container .santri-attendance-table {
+    width: 100% !important;
+    table-layout: fixed;
+  }
+
+  #absensi-container .santri-attendance-table th,
+  #absensi-container .santri-attendance-table td {
+    box-sizing: border-box;
+    padding: 6px 4px !important;
+    font-size: 0.9rem !important;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
   }
 }
   </style>
@@ -8473,21 +8554,21 @@ function renderAbsensiTablePage(
     box.className = 'santri-box';
     box.innerHTML = `
       <!-- Identitas Santri -->
-      <table style="width:100%; margin-bottom:5px; border-collapse:collapse; text-align:center; border:1px solid #cfe0ff;">
+      <table class="santri-identity-table" style="width:100%; margin-bottom:5px; border-collapse:collapse; text-align:center; border:1px solid #cfe0ff;">
         <thead>
           <tr>
-            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">No</th>
-            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Foto</th>
-            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Nama</th>
-            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Kls</th>
-            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Bag</th>
-            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Unit</th>
+            <th scope="col" style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">No</th>
+            <th scope="col" style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Foto</th>
+            <th scope="col" style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Nama</th>
+            <th scope="col" style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Kls</th>
+            <th scope="col" style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Bag</th>
+            <th scope="col" style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Unit</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td style="border:1px solid #cfe0ff;">${(page - 1) * pageSize + i + 1}</td>
-            <td style="border:1px solid #cfe0ff;">
+            <td data-label="Nomor" style="border:1px solid #cfe0ff;">${(page - 1) * pageSize + i + 1}</td>
+            <td data-label="Foto" class="santri-photo-cell" style="border:1px solid #cfe0ff;">
               <img 
                 src="${placeholderImg}" 
                 data-src="${realImg}" 
@@ -8495,22 +8576,22 @@ function renderAbsensiTablePage(
                 class="lazy-absensi-foto"
               >
             </td>
-            <td style="border:1px solid #cfe0ff; text-align:left; font-weight:600; color:#0f172a;">${santri.Nama_Lengkap ?? '-'}</td>
-            <td style="border:1px solid #cfe0ff;">${santri.Kelas ?? '-'}</td>
-            <td style="border:1px solid #cfe0ff;">${santri.Bagian ?? '-'}</td>
-            <td style="border:1px solid #cfe0ff;">${santri.Unit_Ndalem ?? '-'}</td>
+            <td data-label="Nama" style="border:1px solid #cfe0ff; text-align:left; font-weight:600; color:#0f172a;">${santri.Nama_Lengkap ?? '-'}</td>
+            <td data-label="Kelas" style="border:1px solid #cfe0ff;">${santri.Kelas ?? '-'}</td>
+            <td data-label="Bagian" style="border:1px solid #cfe0ff;">${santri.Bagian ?? '-'}</td>
+            <td data-label="Unit Ndalem" style="border:1px solid #cfe0ff;">${santri.Unit_Ndalem ?? '-'}</td>
           </tr>
         </tbody>
       </table>
 
       <!-- Absensi -->
-      <table style="width:100%; border-collapse:collapse; text-align:center; border:1.5px solid #1a73e8; border-radius:12px; overflow:hidden; background:#ffffff;">
+      <table class="santri-attendance-table" style="width:100%; border-collapse:collapse; text-align:center; border:1.5px solid #1a73e8; border-radius:12px; overflow:hidden; background:#ffffff;">
         <thead>
           <tr>			
-            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Bulan</th>
-            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Sakit</th>
-            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Izin</th>
-            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Tanpa Izin</th>
+            <th scope="col" style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Bulan</th>
+            <th scope="col" style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Sakit</th>
+            <th scope="col" style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Izin</th>
+            <th scope="col" style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Tanpa Izin</th>
           </tr>
         </thead>
         <tbody>${absensiHtml}</tbody>
@@ -10514,10 +10595,6 @@ async function initNilaiModule() {
       if (!allSantriData || !allSantriData.length) await loadSantri();
 
       initNilaiFilters();
-      const semuaBarisNilai = await ambilSemuaBarisNilai();
-      nilaiRowsByStudent = kelompokBarisNilai(semuaBarisNilai);
-      nilaiDropdownDict = nilaiRowsByStudent;
-      initSemesterTahunDropdowns();
       await loadNilaiData(1);
       bindNilaiTabs();
     } catch (err) {
@@ -10580,67 +10657,53 @@ function normStambuk(x) {
   return String(x ?? '').trim().replace(/^0+/, '').toLowerCase();
 }
 
-// Seluruh baris nilai dibaca SEKALI lalu dipakai bersama oleh agregat tabel, grafik, export,
-// detail per halaman, dan dropdown semester/tahun. Sebelumnya tiap ketikan di cari-nama dan tiap
-// ganti filter mengambil ulang view-nya, sehingga masuk halaman Nilai dan mencari santri terasa lambat.
-let nilaiRowsCache = null;
-let nilaiRowsByStudent = null;
+// Agregat dan pilihan periode diambil ringkas lewat RPC; detail hanya untuk halaman aktif.
+let nilaiPeriodOptions = null;
 const nilaiAggregateCache = new Map();
 const NILAI_AGG_CACHE_LIMIT = 6;
 let nilaiInitPromise = null;
 
 function batasCacheNilai() {
-  nilaiRowsCache = null;
-  nilaiRowsByStudent = null;
+  nilaiPeriodOptions = null;
   nilaiDropdownDict = {};
   nilaiAggregateCache.clear();
 }
 
-async function ambilSemuaBarisNilai() {
-  if (Array.isArray(nilaiRowsCache)) return nilaiRowsCache;
-  const all = [];
-  let from = 0;
-  const pageSize = 1000;
-
-  while (true) {
-    const { data, error } = await supabaseClient
-      .from('v_nilai_santri_aktif_detail')
-      .select('stambuk, nama_lengkap, kelas, bagian, unit_ndalem, mata_pelajaran, semester, tahun_ajaran, nilai')
-      .order('stambuk', { ascending: true })
-      .range(from, from + pageSize - 1);
-
-    if (error) throw error;
-    if (!data || !data.length) break;
-    all.push(...data);
-    if (data.length < pageSize) break;
-    from += pageSize;
-  }
-
-  nilaiRowsCache = all;
-  return all;
-}
-
-// Peta stambuk -> baris nilainya, dari daftar baris mana pun.
-function kelompokBarisNilai(rows) {
-  const dict = {};
-  (rows || []).forEach(row => {
-    const key = normStambuk(row.stambuk);
-    if (!key) return;
-    if (!dict[key]) dict[key] = [];
-    dict[key].push({ ...row, stambuk: key, nilai: toNumber(row.nilai) });
-  });
-  return dict;
-}
-
-// Signature lama dipertahankan (dipakai export & grafik); hasilnya kini dari cache yang sama.
+// Detail hanya diminta untuk santri yang sedang ditampilkan atau diekspor.
 async function fetchNilaiForStambuksBatched(stambukList = []) {
   if (!Array.isArray(stambukList) || stambukList.length === 0) return {};
-  const semua = nilaiRowsByStudent || kelompokBarisNilai(await ambilSemuaBarisNilai());
-  nilaiRowsByStudent = semua;
   const dict = {};
-  new Set(stambukList.map(normStambuk).filter(Boolean)).forEach(key => {
-    if (semua[key]) dict[key] = semua[key];
-  });
+  const stambuks = Array.from(new Set(stambukList.map(value => String(value ?? '').trim()).filter(Boolean)));
+  const stambukBatchSize = 100;
+  const rowPageSize = 1000;
+
+  for (let i = 0; i < stambuks.length; i += stambukBatchSize) {
+    const batch = stambuks.slice(i, i + stambukBatchSize);
+    let from = 0;
+
+    while (true) {
+      const { data, error } = await supabaseClient
+        .from('v_nilai_santri_aktif_detail')
+        .select('stambuk, nama_lengkap, kelas, bagian, unit_ndalem, mata_pelajaran, semester, tahun_ajaran, nilai')
+        .in('stambuk', batch)
+        .order('stambuk', { ascending: true })
+        .order('mata_pelajaran', { ascending: true })
+        .range(from, from + rowPageSize - 1);
+
+      if (error) throw error;
+
+      for (const row of data || []) {
+        const key = normStambuk(row.stambuk);
+        if (!key) continue;
+        if (!dict[key]) dict[key] = [];
+        dict[key].push({ ...row, stambuk: key, nilai: toNumber(row.nilai) });
+      }
+
+      if (!data || data.length < rowPageSize) break;
+      from += rowPageSize;
+    }
+  }
+
   return dict;
 }
 
@@ -10669,16 +10732,34 @@ async function loadNilaiData(page = 1) {
     const kelas     = document.getElementById('nilaiSearchKelas')?.value || 'semua';
     const unit      = document.getElementById('nilaiSearchUnit')?.value || 'semua';
     const semFilter = document.getElementById("nilaiSearchSemester")?.value || "semua";
-    const thFilter  = document.getElementById("nilaiSearchTahun")?.value || "semua";
+    let thFilter  = document.getElementById("nilaiSearchTahun")?.value || "semua";
+    const gunakanTahunBerjalan = !nilaiPeriodOptions && thFilter === "semua" && !window._nilaiTahunDefaultSet;
+    if (gunakanTahunBerjalan) thFilter = getCurrentAcademicYear();
 
-    // 🔹 rata-rata & total nilai per santri (dari cache baris nilai, bukan request baru)
-    const rpcData = await fetchNilaiAggByRpc(
+    let rpcData = await fetchNilaiAggByRpc(
       keyword || null,
       thFilter === 'semua' ? null : thFilter,
       semFilter === 'semua' ? null : semFilter,
       10000,
       0
     );
+
+    if (gunakanTahunBerjalan) {
+      const tahunTersedia = nilaiPeriodOptions?.years.includes(thFilter);
+      if (tahunTersedia) {
+        document.getElementById("nilaiSearchTahun").value = thFilter;
+      } else {
+        thFilter = "semua";
+        document.getElementById("nilaiSearchTahun").value = "semua";
+        rpcData = await fetchNilaiAggByRpc(
+          keyword || null,
+          null,
+          semFilter === 'semua' ? null : semFilter,
+          10000,
+          0
+        );
+      }
+    }
 
     // 🔹 isi dictionary dari hasil agregat (pakai normStambuk supaya konsisten)
     nilaiDict = {};
@@ -10752,42 +10833,32 @@ async function loadNilaiData(page = 1) {
     const start = (page - 1) * NILAI_PAGE_SIZE;
     const pageSantri = students.slice(start, start + NILAI_PAGE_SIZE);
 
-    try {
-      const semuaBaris = nilaiRowsByStudent || kelompokBarisNilai(await ambilSemuaBarisNilai());
-      nilaiRowsByStudent = semuaBaris;
+    const detailByStudent = await fetchNilaiForStambuksBatched(
+      pageSantri.map(s => s.Stambuk || s.stambuk).filter(Boolean)
+    );
+    pageSantri.forEach(s => {
+      const key = normStambuk(s.Stambuk || s.stambuk || '');
+      const mapped = (detailByStudent[key] || [])
+        .filter(r =>
+          (thFilter === 'semua' || String(r.tahun_ajaran) === String(thFilter)) &&
+          (semFilter === 'semua' || String(r.semester) === String(semFilter))
+        )
+        .map(r => ({
+          mapel: r.mata_pelajaran || r.Mata_Pelajaran || r.mapel || '',
+          nilai: r.nilai,
+          semester: r.semester,
+          tahun_ajaran: r.tahun_ajaran
+        }));
 
-      // Dropdown semester/tahun dibangun dari SELURUH baris nilai, bukan hanya halaman aktif,
-      // supaya pilihannya tidak hilang-muncul setiap pindah halaman atau ganti filter.
-      nilaiDropdownDict = semuaBaris;
+      nilaiDict[key] = nilaiDict[key] || {
+        Rerata: Number(s.Rerata || 0),
+        Jumlah: Number(s.Jumlah || 0),
+        NilaiList: []
+      };
 
-      pageSantri.forEach(s => {
-        const key = normStambuk(s.Stambuk || s.stambuk || '');
-        const rows = semuaBaris[key] || [];
-
-        const mapped = rows
-          .filter(r =>
-            (thFilter === 'semua' || String(r.tahun_ajaran) === String(thFilter)) &&
-            (semFilter === 'semua' || String(r.semester) === String(semFilter))
-          )
-          .map(r => ({
-            mapel: r.mata_pelajaran || r.Mata_Pelajaran || r.mapel || '',
-            nilai: r.nilai,
-            semester: r.semester,
-            tahun_ajaran: r.tahun_ajaran
-          }));
-
-        nilaiDict[key] = nilaiDict[key] || {
-          Rerata: Number(s.Rerata || 0),
-          Jumlah: Number(s.Jumlah || 0),
-          NilaiList: []
-        };
-
-        nilaiDict[key].NilaiList = mapped;
-        s.NilaiList = mapped;
-      });
-    } catch (err) {
-      console.error("Gagal ambil detail mapel untuk stambuk:", err);
-    }
+      nilaiDict[key].NilaiList = mapped;
+      s.NilaiList = mapped;
+    });
 
     // 🔹 render tabel
     renderNilaiTable(pageSantri, nilaiDict, page, totalPages);
@@ -11315,72 +11386,44 @@ async function renderNilaiChart(mode = 'kelas') {
 
 
 
-// Helper: ambil data agregat nilai via RPC Supabase
-// Helper: agregat rata-rata & total nilai (plus banyak mapel penentu max) per santri, dari cache baris nilai.
+// Agregat dijalankan di database agar menu hanya mengunduh ringkasan santri.
 async function fetchNilaiAggByRpc(namaFilter = null, tahunAjaran = null, semester = null, limit = 100, offset = 0) {
-  try {
-    const cacheKey = JSON.stringify([
-      String(namaFilter || '').trim().toLowerCase(),
-      tahunAjaran ?? null,
-      semester ?? null
-    ]);
-    const cached = nilaiAggregateCache.get(cacheKey);
-    if (cached) {
-      nilaiAggregateCache.delete(cacheKey);
-      nilaiAggregateCache.set(cacheKey, cached);
-      return cached.slice(offset, offset + limit);
-    }
-
-    const rows = await ambilSemuaBarisNilai();
-    const keyword = String(namaFilter || '').trim().toLowerCase();
-
-    const map = new Map();
-
-    for (const r of rows) {
-      if (tahunAjaran !== null && tahunAjaran !== undefined && String(r.tahun_ajaran) !== String(tahunAjaran)) continue;
-      if (semester !== null && semester !== undefined && String(r.semester) !== String(semester)) continue;
-      if (keyword && !String(r.nama_lengkap || '').toLowerCase().includes(keyword)) continue;
-
-      const key = normStambuk(r.stambuk);
-      if (!key) continue;
-
-      if (!map.has(key)) {
-        map.set(key, {
-          stambuk: r.stambuk,
-          nama_lengkap: r.nama_lengkap || '-',
-          kelas: r.kelas || '-',
-          bagian: r.bagian || '-',
-          unit_ndalem: r.unit_ndalem || '-',
-          total_nilai: 0,
-          jumlah_nilai: 0,
-          sum_nilai: 0
-        });
-      }
-
-      const o = map.get(key);
-      o.sum_nilai += toNumber(r.nilai);
-      o.jumlah_nilai += 1;
-    }
-
-    let result = Array.from(map.values()).map(o => ({
-      ...o,
-      // Jumlah = total seluruh nilai (0–100 per mapel), bukan banyaknya mapel;
-      // banyak baris (jumlah_nilai) dipakai sebagai pembagi rata-rata.
-      total_nilai: Math.round(o.sum_nilai),
-      rata_rata: o.jumlah_nilai ? o.sum_nilai / o.jumlah_nilai : 0
-    }));
-
-    result.sort((a,b) => b.rata_rata - a.rata_rata || String(a.nama_lengkap).localeCompare(String(b.nama_lengkap)));
-
-    if (nilaiAggregateCache.size >= NILAI_AGG_CACHE_LIMIT) {
-      nilaiAggregateCache.delete(nilaiAggregateCache.keys().next().value);
-    }
-    nilaiAggregateCache.set(cacheKey, result);
-    return result.slice(offset, offset + limit);
-  } catch (err) {
-    console.error("fetchNilaiAggByRpc failed:", err);
-    return [];
+  const cacheKey = JSON.stringify([
+    String(namaFilter || '').trim().toLowerCase(),
+    tahunAjaran ?? null,
+    semester ?? null
+  ]);
+  const cached = nilaiAggregateCache.get(cacheKey);
+  if (cached) {
+    nilaiAggregateCache.delete(cacheKey);
+    nilaiAggregateCache.set(cacheKey, cached);
+    return cached.slice(offset, offset + limit);
   }
+
+  const { data, error } = await supabaseClient.rpc('get_nilai_santri_aktif_agg', {
+    p_nama_filter: namaFilter || null,
+    p_tahun_ajaran: tahunAjaran ?? null,
+    p_semester: semester ?? null
+  });
+  if (error?.code === 'PGRST202') {
+    throw new Error('RPC get_nilai_santri_aktif_agg belum tersedia di Supabase. Jalankan file migration SQL yang disertakan terlebih dahulu.');
+  }
+  if (error) throw error;
+  if (!data || !Array.isArray(data.students) || !Array.isArray(data.semesters) || !Array.isArray(data.years)) {
+    throw new Error('Format respons RPC get_nilai_santri_aktif_agg tidak valid.');
+  }
+
+  nilaiPeriodOptions = {
+    semesters: data.semesters.map(String),
+    years: data.years.map(String)
+  };
+  const result = data.students;
+
+  if (nilaiAggregateCache.size >= NILAI_AGG_CACHE_LIMIT) {
+    nilaiAggregateCache.delete(nilaiAggregateCache.keys().next().value);
+  }
+  nilaiAggregateCache.set(cacheKey, result);
+  return result.slice(offset, offset + limit);
 }
 
 function toNumber(x) {
@@ -11409,12 +11452,17 @@ function initSemesterTahunDropdowns() {
   const semesterSet = new Set();
   const tahunSet = new Set();
 
-  for (const k of Object.keys(nilaiDropdownDict || {})) {
-    const rows = nilaiDropdownDict[k] || [];
-    rows.forEach(r => {
-      if (r.semester !== undefined && r.semester !== null && r.semester !== '') semesterSet.add(r.semester);
-      if (r.tahun_ajaran !== undefined && r.tahun_ajaran !== null && r.tahun_ajaran !== '') tahunSet.add(String(r.tahun_ajaran));
-    });
+  if (nilaiPeriodOptions) {
+    nilaiPeriodOptions.semesters.forEach(semester => semesterSet.add(semester));
+    nilaiPeriodOptions.years.forEach(year => tahunSet.add(year));
+  } else {
+    for (const k of Object.keys(nilaiDropdownDict || {})) {
+      const rows = nilaiDropdownDict[k] || [];
+      rows.forEach(r => {
+        if (r.semester !== undefined && r.semester !== null && r.semester !== '') semesterSet.add(r.semester);
+        if (r.tahun_ajaran !== undefined && r.tahun_ajaran !== null && r.tahun_ajaran !== '') tahunSet.add(String(r.tahun_ajaran));
+      });
+    }
   }
 
   const currentAcademicYear = getCurrentAcademicYear();
