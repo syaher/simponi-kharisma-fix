@@ -822,7 +822,7 @@
       setupPasswordToggle();
     });
 
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/service-worker.js')
           .then(reg => console.log("SW registered:", reg.scope))

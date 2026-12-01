@@ -2,12 +2,11 @@
    🧠 SERVICE WORKER - KHARISMA
    =====================================================
    Naikkan VERSION setiap deploy yang mengubah tampilan/aplikasi supaya
-   cache lama dibuang. Halaman HTML selalu divalidasi ulang ke server
-   (di _headers, /* dipakai max-age=31536000 sehingga tanpa ini aplikasi
-   baru terlihat setelah hard reload berjam-jam kemudian).
+   cache lama dibuang. Halaman HTML selalu mencoba jaringan lebih dahulu
+   dan memakai salinan cache hanya saat offline.
    ===================================================== */
 
-const VERSION = "v35";
+const VERSION = "v36";
 const CACHE_NAME = `kharisma-cache-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
 
@@ -27,6 +26,11 @@ const FILES_TO_CACHE = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/logo.png",
+  "/img/placeholder.png",
+  "/img/inventory-shield.png",
+  "/img/violation-icon.png",
+  "/img/statistics-icon.png",
+  "/lembaga.png",
 ];
 
 const adalahShell = (request) => {
@@ -54,7 +58,9 @@ self.addEventListener("activate", (event) => {
     (async () => {
       const keys = await caches.keys();
       await Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        keys
+          .filter((k) => k.startsWith("kharisma-cache-") && k !== CACHE_NAME)
+          .map((k) => caches.delete(k))
       );
       await self.clients.claim();
     })()
@@ -66,7 +72,7 @@ self.addEventListener("message", (event) => {
   const tipe = event.data?.type;
 
   if (tipe === "SKIP_WAITING") {
-    self.skipWaiting();
+    event.waitUntil(self.skipWaiting());
     return;
   }
 
@@ -75,7 +81,7 @@ self.addEventListener("message", (event) => {
     event.waitUntil(
       (async () => {
         await buangCacheShell();
-        self.skipWaiting();
+        await self.skipWaiting();
       })()
     );
   }
@@ -123,8 +129,9 @@ self.addEventListener("fetch", (event) => {
           }
           return jaringan;
         } catch (err) {
-          const tersimpan = await caches.match(event.request);
-          return tersimpan || (await caches.match(OFFLINE_URL));
+          const cache = await caches.open(CACHE_NAME);
+          const tersimpan = await cache.match(event.request);
+          return tersimpan || (await cache.match(OFFLINE_URL));
         }
       })()
     );
@@ -133,22 +140,21 @@ self.addEventListener("fetch", (event) => {
 
   // 📦 Asset → cache first
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(event.request);
       if (cached) return cached;
 
-      return fetch(event.request).then((response) => {
-        // response.ok = false untuk gambar/font lintas domain (opaque, status 0).
-        if (!response.ok || url.origin !== self.location.origin) return response;
+      const response = await fetch(event.request);
+      // response.ok = false untuk gambar/font lintas domain (opaque, status 0).
+      if (!response.ok || url.origin !== self.location.origin) return response;
 
-        // Wajib clone sinkron di sini: response di bawah ini langsung dipakai
-        // halaman, dan begitu body-nya terbaca, clone() akan melempar
-        // "Response body is already used".
-        const salinan = response.clone();
-        caches.open(CACHE_NAME)
-          .then((cache) => cache.put(event.request, salinan))
-          .catch(() => {});
-        return response;
-      });
-    })
+      // Wajib clone sinkron di sini: response di bawah ini langsung dipakai
+      // halaman, dan begitu body-nya terbaca, clone() akan melempar
+      // "Response body is already used".
+      const salinan = response.clone();
+      cache.put(event.request, salinan).catch(() => {});
+      return response;
+    })()
   );
 });

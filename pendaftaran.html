@@ -1468,6 +1468,59 @@
       box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.06);
       margin-bottom: 1.5rem;
     }
+
+    #formSection {
+      padding: 0.75rem;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(26, 115, 232, 0.22);
+      border-radius: 18px;
+      box-shadow:
+        0 8px 24px -4px rgba(15, 23, 42, 0.06),
+        0 0 16px -3px rgba(26, 115, 232, 0.1);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+    }
+
+    #formSection {
+      margin-bottom: 0;
+    }
+
+    .stats-row {
+      margin-bottom: 0.75rem;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .stats-card {
+      --stats-border-top: #38bdf8;
+      --stats-border-bottom: #1d4ed8;
+      border: 1.5px solid transparent;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.92)) padding-box,
+        linear-gradient(to bottom, var(--stats-border-top), var(--stats-border-bottom)) border-box;
+    }
+
+    .stats-card:nth-child(2) {
+      --stats-border-top: #818cf8;
+      --stats-border-bottom: #4338ca;
+    }
+
+    .stats-card:nth-child(3) {
+      --stats-border-top: #22d3ee;
+      --stats-border-bottom: #0e7490;
+    }
+
+    .stats-card:hover {
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.96)) padding-box,
+        linear-gradient(to bottom, var(--stats-border-top), var(--stats-border-bottom)) border-box;
+    }
+
   </style>
   <link rel="icon" type="image/png" href="icons/logo.png">
 </head>
@@ -1724,24 +1777,23 @@
       </div>
     </div>
 
-    <!-- Stats Cards -->
-	<div class="stats-row">        
-	  <div class="stats-card">
-		<div class="stats-number" id="aktifSantri">0</div>
-		<div class="stats-label" id="statusLabel">Siswa Aktif</div>
-	  </div>
-	  <div class="stats-card">
-		<div class="stats-number" id="kelasCount">0</div>
-		<div class="stats-label">Kelas</div>
-	  </div>
-	  <div class="stats-card">
-		<div class="stats-number" id="unitCount">0</div>
-		<div class="stats-label">Unit</div>
-	  </div>
-	</div>
-      
-      <!-- Filter Section -->
+    <!-- Stats and Filter Section -->
 	<div class="filter-section">
+	  <div class="stats-row">
+	    <div class="stats-card">
+		  <div class="stats-number" id="aktifSantri">0</div>
+		  <div class="stats-label" id="statusLabel">Siswa Aktif</div>
+	    </div>
+	    <div class="stats-card">
+		  <div class="stats-number" id="kelasCount">0</div>
+		  <div class="stats-label">Kelas</div>
+	    </div>
+	    <div class="stats-card">
+		  <div class="stats-number" id="unitCount">0</div>
+		  <div class="stats-label">Unit</div>
+	    </div>
+	  </div>
+
 	  <div class="row g-3 align-items-center">
 		<div class="col-md-4">
 		  <div class="input-group">
@@ -2572,7 +2624,7 @@ async function exportSantriKeluarPdf() {
   const title = isActiveExport ? 'LAPORAN DATA SANTRI MASUK' : 'LAPORAN DATA SANTRI KELUAR';
 
   try {
-    const logoUrl = 'https://i.imgur.com/Irgu32G.png';
+    const logoUrl = 'icons/logo.png';
     const logoData = await loadImageToBase64(logoUrl);
     if (logoData) {
       doc.addImage(logoData.base64, 'PNG', 42, 34, 58, 58);
@@ -2857,7 +2909,7 @@ window.downloadSantriPDF = async function(id, btn) {
     // 3. Header + Logo
     // ======================
     try {
-      const logoUrl = "https://i.imgur.com/Irgu32G.png";
+      const logoUrl = "icons/logo.png";
       const logoData = await loadImageToBase64(logoUrl);
       if (logoData) doc.addImage(logoData.base64, "PNG", 40, 40, 60, 60);
     } catch (e) {

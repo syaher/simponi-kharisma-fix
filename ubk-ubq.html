@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="icons/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   
@@ -23,7 +23,7 @@
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { 
       -webkit-text-size-adjust: 100%; 
-      font-family: 'Poppins', sans-serif; 
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       background-color: #f5f7fb; 
       color: #333;
       min-height: 100vh;
@@ -87,7 +87,7 @@
     .kelas-tab {
       padding: 8px 20px; border-radius: 40px; font-weight: 600; font-size: 0.85rem;
       background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; cursor: pointer;
-      transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; font-family: 'Poppins', sans-serif;
+      transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     }
     .kelas-tab:hover { background: #e2e8f0; }
     .kelas-tab.active { background: #1a73e8; color: white; border-color: #1a73e8; box-shadow: 0 2px 6px rgba(26,115,232,0.25); }
@@ -430,12 +430,6 @@
     .pagination-controls button.active { background: #1a73e8; color: white; border-color: #1a73e8; }
     .pagination-controls button:disabled { opacity: 0.5; cursor: not-allowed; }
     
-    .app-footer {
-      background: #ffffff; padding: 1rem 0.75rem; border-radius: 16px;
-      display: flex; justify-content: center; flex-wrap: wrap;
-      gap: 0.75rem; margin-top: 1.5rem;
-    }
-    
     @media (max-width: 768px) {
       .module-container { padding: 12px; }
       .main-tab { padding: 8px 16px; font-size: 0.9rem; }
@@ -522,6 +516,268 @@
     .status-option.ghoib.selected { border-color: #6366f1; background: #e0e7ff; color: #3730a3; }
     .status-option.sakit.selected { border-color: #ef4444; background: #fee2e2; color: #991b1b; }
     .status-option .icon { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+
+    body {
+      background-color: #edf2f9;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.26) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.22) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.16) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(244, 114, 182, 0.16) 0px, transparent 50%),
+        radial-gradient(rgba(148, 163, 184, 0.18) 1.2px, transparent 1.2px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+      background-attachment: fixed;
+      color: #1e293b;
+    }
+    .module-container {
+      max-width: 1600px !important;
+      margin: 0 auto;
+      padding: 18px 22px !important;
+    }
+    #ubkubq-module > h2 {
+      margin: 0 0 18px;
+      padding: 16px 20px;
+      border: 2px solid transparent;
+      border-radius: 18px;
+      background:
+        linear-gradient(to bottom, #60a5fa 0%, #1d4ed8 100%) padding-box,
+        linear-gradient(90deg, #4cc9f0, #f72585, #7209b7) border-box;
+      box-shadow: 0 10px 24px rgba(29, 78, 216, 0.2);
+      color: #fff;
+      font-size: 1.25rem;
+    }
+    .back-button {
+      background: rgba(255, 255, 255, 0.86);
+      border-color: rgba(26, 115, 232, 0.18);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+    .back-button:hover { background: #fff; }
+    .main-tabs {
+      width: fit-content;
+      gap: 8px;
+      padding: 7px;
+      border: 1px solid rgba(26, 115, 232, 0.16);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+    .main-tab { border-radius: 11px; }
+    .main-tab.active {
+      color: #fff;
+      background: linear-gradient(to bottom, #60a5fa, #1d4ed8);
+      border-bottom: 0;
+      box-shadow: 0 5px 12px rgba(29, 78, 216, 0.2);
+    }
+    .main-tab[data-panel="ubk-panel"] {
+      color: #047857;
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .main-tab[data-panel="ubk-panel"]:hover:not(.active) {
+      background: rgba(16, 185, 129, 0.18);
+    }
+    .main-tab[data-panel="ubk-panel"].active {
+      color: #fff;
+      background: linear-gradient(to bottom, #34d399, #047857);
+      box-shadow: 0 5px 14px rgba(4, 120, 87, 0.24);
+    }
+    .main-tab[data-panel="ubq-panel"] {
+      color: #6d28d9;
+      background: rgba(139, 92, 246, 0.1);
+    }
+    .main-tab[data-panel="ubq-panel"]:hover:not(.active) {
+      background: rgba(139, 92, 246, 0.18);
+    }
+    .main-tab[data-panel="ubq-panel"].active {
+      color: #fff;
+      background: linear-gradient(to bottom, #a78bfa, #6d28d9);
+      box-shadow: 0 5px 14px rgba(109, 40, 217, 0.24);
+    }
+    .sub-tabs {
+      border-color: rgba(26, 115, 232, 0.16);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+    .sub-tab.active {
+      background: linear-gradient(to bottom, #60a5fa, #1d4ed8);
+      box-shadow: 0 5px 12px rgba(29, 78, 216, 0.2);
+    }
+    .filter-row {
+      border: 1px solid transparent;
+      background:
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.96), rgba(248, 250, 255, 0.9)) padding-box,
+        linear-gradient(to bottom, #4cc9f0, #818cf8) border-box;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+    }
+    .filter-group input:focus,
+    .filter-group select:focus,
+    .manual-input:focus,
+    .siswa-search-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+    }
+    .admin-tools button {
+      background: linear-gradient(to bottom, #818cf8, #4f46e5);
+      box-shadow: 0 5px 12px rgba(79, 70, 229, 0.18);
+    }
+    .admin-tools .btn-pengaturan {
+      background: linear-gradient(to bottom, #38bdf8, #0284c7);
+    }
+    .admin-tools .btn-blanko {
+      background: linear-gradient(to bottom, #2dd4bf, #0f766e);
+    }
+    .admin-tools .btn-rekap {
+      background: linear-gradient(to bottom, #f472b6, #c026d3);
+    }
+    .kelas-tabs {
+      border: 1px solid transparent;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(248, 250, 255, 0.9)) padding-box,
+        linear-gradient(to bottom, #4cc9f0, #818cf8) border-box;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+    }
+    .kelas-tab.active {
+      background: linear-gradient(to bottom, #60a5fa, #1d4ed8);
+      border-color: #1d4ed8;
+      box-shadow: 0 5px 12px rgba(29, 78, 216, 0.2);
+    }
+    .kelas-info {
+      background:
+        linear-gradient(to bottom, rgba(239, 246, 255, 0.96), rgba(219, 234, 254, 0.9)) padding-box,
+        linear-gradient(to bottom, #38bdf8, #818cf8, #f472b6) border-box;
+      border: 1px solid transparent;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.08);
+    }
+    .kelas-info-item {
+      background: rgba(255, 255, 255, 0.86);
+      border-color: #bfdbfe;
+    }
+    .source-badge {
+      background: linear-gradient(to bottom, #60a5fa, #1d4ed8);
+    }
+    .nilai-table-container {
+      border: 1px solid transparent;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(248, 250, 255, 0.9)) padding-box,
+        linear-gradient(to bottom, #38bdf8, #818cf8, #f472b6) border-box;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+    }
+    .nilai-main-table thead th,
+    .asiliah-table th,
+    .rekap-table th,
+    .rekap-detail-table th {
+      color: #fff;
+      background: linear-gradient(to bottom, #60a5fa 0%, #1d4ed8 100%);
+      border-color: rgba(191, 219, 254, 0.8);
+    }
+    .nilai-main-table tbody td,
+    .asiliah-table td,
+    .rekap-table td,
+    .rekap-detail-table td {
+      border-color: #e2edff;
+    }
+    .nilai-main-table tbody tr.data-row:hover,
+    .nilai-main-table tbody tr.data-row.expanded,
+    .nilai-main-table tbody tr.detail-row,
+    .rekap-table tr:hover {
+      background: #eff6ff;
+    }
+    .nilai-main-table .col-nilai .nilai-angka,
+    .rekap-card .num { color: #1d4ed8; }
+    .detail-info-item,
+    .tally-group,
+    .ubq-score-group {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #dbeafe;
+    }
+    .tally-counter {
+      background: linear-gradient(to bottom, #eff6ff, #dbeafe);
+      border: 1px solid #93c5fd;
+    }
+    .tally-header { border-bottom-color: #93c5fd; }
+    .tally-header h4,
+    .tally-group label { color: #1e40af; }
+    .tally-total-badge,
+    .tally-number,
+    .tally-btn-add {
+      background: linear-gradient(to bottom, #60a5fa, #1d4ed8);
+    }
+    .tally-display {
+      background: #f8fbff;
+      border-color: #bfdbfe;
+    }
+    .nilai-tambahan-box,
+    .kriteria-info {
+      background: linear-gradient(to bottom, #eff6ff, #dbeafe);
+      border-color: #bfdbfe;
+    }
+    .nilai-tambahan-box h4 { color: #1d4ed8; }
+    .check-option { border-color: #bfdbfe; }
+    .auto-readonly {
+      background: #eff6ff !important;
+      border-color: #bfdbfe !important;
+      color: #1e40af !important;
+    }
+    .siswa-selected {
+      background: linear-gradient(to bottom, #eff6ff, #dbeafe);
+      border-color: #60a5fa;
+    }
+    .siswa-selected .info .nama { color: #1e40af; }
+    .siswa-selected .info .meta { color: #2563eb; }
+    .ubq-scoring-area {
+      background: linear-gradient(to bottom, #eff6ff, #dbeafe);
+      border: 1px solid #93c5fd;
+    }
+    .ubq-score-header { border-bottom-color: #93c5fd; }
+    .ubq-score-header h4,
+    .ubq-score-group label { color: #1e40af; }
+    .ubq-total-badge { background: linear-gradient(to bottom, #60a5fa, #1d4ed8); }
+    .grade-preview-box,
+    .ubq-grade-preview {
+      background: linear-gradient(to bottom, #2563eb, #172554);
+    }
+    .pagination-controls button {
+      border-color: #cbdcf5;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .pagination-controls button:hover:not(:disabled) { background: #eff6ff; }
+    .pagination-controls button.active {
+      background: linear-gradient(to bottom, #60a5fa, #1d4ed8);
+      border-color: #1d4ed8;
+    }
+    .crud-modal-content,
+    .blanko-content,
+    .rekap-content {
+      border: 1px solid rgba(26, 115, 232, 0.18);
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.18);
+    }
+    .crud-btn-save,
+    .blanko-download,
+    .rekap-download-btn {
+      background: linear-gradient(to bottom, #60a5fa, #1d4ed8);
+    }
+    .pengaturan-row {
+      border-color: #dbeafe;
+      background: #f4f8ff;
+    }
+    .pengaturan-row .kelas-badge {
+      background: linear-gradient(to bottom, #60a5fa, #1d4ed8);
+    }
+
+    @media (max-width: 768px) {
+      .module-container { padding: 12px !important; }
+      #ubkubq-module > h2 { padding: 14px 16px; font-size: 1.05rem; }
+      .main-tabs,
+      .sub-tabs { width: 100%; }
+      .main-tab,
+      .sub-tab { flex: 1; text-align: center; padding: 8px 12px; }
+      .admin-tools button { justify-content: center; flex: 1 1 200px; }
+    }
+
   </style>
 </head>
 <body>
@@ -744,8 +1000,6 @@
 
 <!-- MODAL SOAL -->
 <div id="modalSoal" class="crud-modal"><div class="crud-modal-content"><span class="crud-close" onclick="closeModalSoal()">&times;</span><h3 id="modalSoalTitle">Tambah Soal</h3><form id="formSoal" class="crud-form"><input type="hidden" id="soalId"><input type="hidden" id="soalJenis"><label>Kategori</label><select id="soalKategori" required><option value="">-- Pilih Kategori --</option><option value="Umum">Umum</option><option value="Tajwid">Tajwid</option><option value="Nahwu">Nahwu</option><option value="Shorof">Shorof</option><option value="Fikih">Fikih</option></select><label>Soal *</label><textarea id="soalPertanyaan" required placeholder="Tulis soal..."></textarea><label>Jawaban *</label><textarea id="soalJawaban" required placeholder="Tulis jawaban..."></textarea><div class="crud-actions"><button type="button" id="btnBatalSoal" class="crud-btn-cancel" onclick="closeModalSoal()">Batal</button><button type="submit" id="btnSimpanSoal" class="crud-btn-save"><span class="save-btn-content"><span class="save-btn-icon">💾</span><span>Simpan</span></span></button></div></form></div></div>
-
-<div class="app-footer"><img src="https://img.shields.io/badge/version-v3.0-orange" alt="Version"><img src="https://img.shields.io/badge/UBK-Tally%20Marks%20卌-blue" alt="UBK"><img src="https://img.shields.io/badge/UBQ-3%20Components%20%7C%20Majelisi-green" alt="UBQ"><img src="https://img.shields.io/badge/%C2%A9%202025%20Ndalem%20Kharisma-red" alt="Copyright"></div>
 
 <script>
 // ==================== SUPABASE CONFIG ====================
@@ -1837,7 +2091,7 @@ window.downloadBlankoPdf = async function() {
     try {
       const img = new Image();
       img.crossOrigin = 'anonymous';
-      img.src = 'https://i.imgur.com/k3z26mc.png';
+      img.src = 'icons/logo.png';
       await new Promise((res) => {
         img.onload = res;
         img.onerror = () => {
@@ -1851,7 +2105,7 @@ window.downloadBlankoPdf = async function() {
             res();
           };
           img2.onerror = () => res();
-          img2.src = 'https://i.imgur.com/k3z26mc.jpg';
+          img2.src = 'icons/logo.png';
         };
         setTimeout(res, 3000);
       });
@@ -2520,7 +2774,7 @@ window.downloadRekapPdf = async function() {
     try {
       const img = new Image();
       img.crossOrigin = 'anonymous';
-      img.src = 'https://i.imgur.com/k3z26mc.png';
+      img.src = 'icons/logo.png';
       await new Promise((res) => {
         img.onload = res;
         img.onerror = () => {
@@ -2534,7 +2788,7 @@ window.downloadRekapPdf = async function() {
             res();
           };
           img2.onerror = () => res();
-          img2.src = 'https://i.imgur.com/k3z26mc.jpg';
+          img2.src = 'icons/logo.png';
         };
         setTimeout(res, 3000);
       });

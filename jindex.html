@@ -32,6 +32,7 @@
 
   <!-- Favicon utama -->
   <link rel="icon" type="image/png" href="icons/logo.png">
+  <link rel="preload" as="image" href="lembaga.png" type="image/png" fetchpriority="low">
 
   <!-- IndexedDB -->
   <script src="https://cdn.jsdelivr.net/npm/idb@7/build/umd.js"></script>
@@ -75,6 +76,84 @@
       --hover-gradient: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
     }
 
+    .update-popup {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      max-width: calc(100vw - 32px);
+      padding: 12px 14px;
+      color: #1e293b;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(66, 133, 244, 0.22);
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.16);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .update-popup.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .update-popup__message {
+      min-width: 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .update-popup__actions {
+      display: flex;
+      flex-shrink: 0;
+      gap: 6px;
+    }
+
+    .update-popup__button {
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .update-popup__later {
+      color: #475569;
+      background: transparent;
+    }
+
+    .update-popup__apply {
+      color: #fff;
+      background: linear-gradient(135deg, #4285f4, #3f37c9);
+      box-shadow: 0 3px 8px rgba(63, 55, 201, 0.2);
+    }
+
+    .update-popup__button:focus-visible {
+      outline: 2px solid #1a73e8;
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 480px) {
+      .update-popup {
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .update-popup__message {
+        white-space: normal;
+      }
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -105,7 +184,7 @@
       justify-content: space-between;
       margin-bottom: 14px;
       padding: 14px 20px;
-      background: linear-gradient(135deg, rgba(26, 115, 232, 0.92) 0%, rgba(79, 70, 229, 0.95) 100%);
+      background: linear-gradient(to bottom, rgba(66, 133, 244, 0.96) 0%, rgba(63, 55, 201, 0.98) 100%);
       backdrop-filter: blur(20px) saturate(180%);
       -webkit-backdrop-filter: blur(20px) saturate(180%);
       border: 1px solid rgba(255, 255, 255, 0.35);
@@ -328,11 +407,6 @@
       --item-color-1: #2e7d32;
     }
 	
-	.grid-item[data-module="kitab"] {
-      --item-color-2: #4caf50;
-      --item-color-1: #2e7d32;
-    }
-
     .grid-item[data-module="penasehat"] {
       --item-color-2: #9c27b0;
       --item-color-1: #6a1b9a;
@@ -374,8 +448,8 @@
 	}
 	
 	.grid-item[data-module="harian"] {
-		  --item-color-1: #ff5722;
-		  --item-color-2: #e64a19;
+		  --item-color-1: #1565c0;
+		  --item-color-2: #2196f3;
 		}
 		
 	.grid-item[data-module="sinkron"] {
@@ -672,6 +746,7 @@
     .input-icon-wrap i {
       position: absolute;
       left: 12px;
+      z-index: 1;
       color: #94a3b8;
       font-size: 19px;
       pointer-events: none;
@@ -688,6 +763,11 @@
       font-family: inherit;
       transition: all 0.2s ease;
       outline: none;
+    }
+
+    .input-icon-wrap > .modern-input,
+    .input-icon-wrap > .modern-select {
+      padding-left: 42px !important;
     }
 
     .modern-input:focus, .modern-select:focus {
@@ -812,6 +892,11 @@
     .module-icon-badge.santri-badge {
       background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
       box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+
+    .module-icon-badge.nilai-badge {
+      background: linear-gradient(to bottom, #2196f3 0%, #1565c0 100%);
+      box-shadow: 0 6px 16px rgba(26, 115, 232, 0.35);
     }
 
     .module-icon-badge.sinkron-badge {
@@ -1589,9 +1674,9 @@ button:active {
 }
 
 
-/* Styling Absensi Table per Santri - Modern Amber/Orange Glassmorphism */
+/* Styling Absensi Table per Santri - Modern Blue Glassmorphism */
 #absensi-container .santri-box {
-  border: 2px solid rgba(245, 158, 11, 0.45);   /* bordir amber */
+  border: 2px solid rgba(26, 115, 232, 0.3);
   border-radius: 16px;
   padding: 18px;
   margin-bottom: 24px;
@@ -1600,7 +1685,7 @@ button:active {
   -webkit-backdrop-filter: blur(16px) saturate(180%);
   box-shadow: 
     0 8px 24px -4px rgba(15, 23, 42, 0.06),
-    0 0 16px -3px rgba(245, 158, 11, 0.15),
+    0 0 16px -3px rgba(26, 115, 232, 0.15),
     inset 0 1px 1px rgba(255, 255, 255, 0.9);
   transition: all 0.28s ease;
   position: relative;
@@ -1613,20 +1698,20 @@ button:active {
 }
 
 #absensi-container .santri-box:hover {
-  border-color: rgba(245, 158, 11, 0.75);
+  border-color: rgba(26, 115, 232, 0.75);
   box-shadow: 
     0 16px 32px -6px rgba(15, 23, 42, 0.12),
-    0 0 24px 2px rgba(245, 158, 11, 0.25),
+    0 0 24px 2px rgba(26, 115, 232, 0.25),
     inset 0 1px 2px rgba(255, 255, 255, 1);
   transform: translateY(-2px);
 }
 
-/* Amber aura accent inside santri-box */
+/* Blue aura accent inside santri-box */
 #absensi-container .santri-box::before {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: radial-gradient(circle at 50% 25%, rgba(245, 158, 11, 0.12), transparent 70%);
+  background: radial-gradient(circle at 50% 25%, rgba(26, 115, 232, 0.12), transparent 70%);
   opacity: 0;
   transition: opacity 0.28s ease;
   pointer-events: none;
@@ -1637,25 +1722,25 @@ button:active {
 }
 
 
-/* Table umum - Amber theme */
+/* Table umum - Blue theme */
 #absensi-container table {
   width: 100%;
   border-collapse: collapse;
   text-align: center;
   margin: auto;
-  border: 1.5px solid #f59e0b;
+  border: 1.5px solid #1a73e8;
   border-radius: 12px;
   overflow: hidden;
   background: #ffffff;
 }
 
-/* Header atas (nama, kelas, unit) - Amber theme */
+/* Header atas (nama, kelas, unit) - Blue theme */
 #absensi-container table thead tr:first-child th {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  background: linear-gradient(to bottom, #2196f3 0%, #1565c0 100%);
   color: white;
   font-size: 12px;
   text-align: center;
-  border: 1px solid #d97706;
+  border: 1px solid #1a73e8;
   border-radius: 0;
 }
 
@@ -1665,26 +1750,26 @@ button:active {
   padding: 10px;
 }
 
-/* Header bulan (No, Bulan, Sakit, Izin, Tanpa Izin) - Amber theme */
+/* Header bulan (No, Bulan, Sakit, Izin, Tanpa Izin) - Blue theme */
 #absensi-container table thead tr:nth-child(3) th {
-  background: #fef3c7;
-  color: #92400e;
+  background: #e8f0fe;
+  color: #174ea6;
   font-weight: bold;
   text-align: center;
-  border: 1px solid #f59e0b;
+  border: 1px solid #cfe0ff;
 }
 
-/* Sel isi tabel - Amber theme */
+/* Sel isi tabel - Blue theme */
 #absensi-container table tbody td {
-  border: 1px solid #fde68a;
+  border: 1px solid #cfe0ff;
   padding: 8px;
   font-size: 13px;
 }
 
 
-/* Sel isi tabel - Amber theme (centered) */
+/* Sel isi tabel - Blue theme (centered) */
 #absensi-container table tbody td {
-  border: 1px solid #fde68a;
+  border: 1px solid #cfe0ff;
   padding: 8px;
   font-size: 13px;
   text-align: center;
@@ -1725,6 +1810,16 @@ button:active {
   border-color: #1a73e8;
 }
 
+.nilai-graph-tabs {
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.45rem;
+  border: 1px solid rgba(26, 115, 232, 0.16);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+
 .nilai-tab-content {
   display: none;
 }
@@ -1742,6 +1837,14 @@ button:active {
   padding: 0.7rem;
   border-radius: 0.7rem;
   box-shadow: var(--box-shadow);
+}
+
+#nilai-tab-grafik .nilai-filter-row {
+  border: 1px solid rgba(26, 115, 232, 0.16);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.98), rgba(232, 240, 254, 0.78));
+  border-radius: 16px;
+  padding: 1rem;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 .nilai-filter-group {
   display: flex;
@@ -1771,17 +1874,38 @@ button:active {
 /* Chart header */
 .nilai-chart-header {
   text-align: center;
-  font-weight: bold;
-  font-size: 0.8rem;
-  color: #1a73e8;
-  margin: 0.5rem 0.7rem 0.5rem;
-  padding-bottom: 0.4rem;
-  border-bottom: 2px solid #1a73e8;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #fff;
+  margin: 1rem 0 0.75rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid rgba(21, 101, 192, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(to bottom, #2196f3 0%, #1565c0 100%);
+  box-shadow: 0 8px 18px rgba(26, 115, 232, 0.2);
 }
 
 /* Chart container */
 .nilai-chart-container {
-  margin-top: 0.5rem;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px;
+  border: 1px solid rgba(26, 115, 232, 0.2);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 12px 30px rgba(15, 23, 42, 0.06),
+    0 0 18px rgba(26, 115, 232, 0.08);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+
+.nilai-chart-scroll-wrapper {
+  border: 1px solid #e2edff;
+  border-radius: 14px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.9);
 }
 
 
@@ -1859,12 +1983,8 @@ button:active {
 }
 
 /* Grafik */
-.nilai-chart-container {
-  width: 100%;
-  max-width: 1100px;
-  margin: 20px auto 0;
-}
 .nilai-chart-container canvas {
+  display: block;
   width: 100%;
   height: auto;
   min-height: 500px;   /* tinggi dasar */
@@ -2140,6 +2260,15 @@ button:active {
 @media (max-width: 600px) {
   .nilai-chart-scroll-inner {
     min-width: 400px; /* lebih panjang biar ada scrollbar horizontal */
+  }
+
+  .nilai-graph-tabs {
+    width: 100%;
+  }
+
+  .nilai-chart-container {
+    padding: 8px;
+    border-radius: 16px;
   }
 }
 
@@ -3328,25 +3457,62 @@ button:active {
 .inventaris-tab-content.active { display:block; }
 
 .app-footer {
-  background: rgba(255, 255, 255, 0.78);
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 255, 0.92)) padding-box,
+    linear-gradient(to bottom, #0d6efd 0%, #f97316 52%, #dc3545 100%) border-box;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
   padding: 1rem 0.75rem;
   border-radius: 16px;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 8px 24px rgba(13, 110, 253, 0.1), 0 0 14px rgba(249, 115, 22, 0.08);
   display: flex;
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1.5rem;
+  animation: footerFadeUp 0.5s ease both;
+}
+
+.app-footer img {
+  border-radius: 4px;
+  transition: transform 0.2s ease, filter 0.2s ease;
+  animation: footerBadgeRise 0.42s ease both;
+}
+
+.app-footer img:nth-child(1) { animation-delay: 0.05s; }
+.app-footer img:nth-child(2) { animation-delay: 0.1s; }
+.app-footer img:nth-child(3) { animation-delay: 0.15s; }
+.app-footer img:nth-child(4) { animation-delay: 0.2s; }
+
+.app-footer img:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+@keyframes footerFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes footerBadgeRise {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (max-width: 480px) {
   .app-footer {
     padding: 0.75rem;
     gap: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-footer,
+  .app-footer img {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -5025,6 +5191,91 @@ and (max-width:1024px){
   }
 
 }
+
+@media screen {
+  body table {
+    border: 1.5px solid #1a73e8 !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    box-shadow:
+      0 8px 24px -4px rgba(15, 23, 42, 0.06),
+      0 0 16px -3px rgba(26, 115, 232, 0.15) !important;
+    backdrop-filter: blur(12px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
+  }
+
+  body table th {
+    background: linear-gradient(to bottom, #38bdf8 0%, #4361ee 58%, #3f37c9 100%) !important;
+    color: #fff !important;
+    border-color: #1a73e8 !important;
+  }
+
+  body table thead tr:not(:first-child) th {
+    background: #e8f0fe !important;
+    color: #174ea6 !important;
+    border-color: #cfe0ff !important;
+  }
+
+  body table th,
+  body table td {
+    border-color: #cfe0ff !important;
+  }
+
+  body table tbody tr:hover {
+    background: #e8f0fe !important;
+  }
+
+  body .nilai-card,
+  body .modern-table-card,
+  body .table-container,
+  body .simple-table-container,
+  body .data-table-container,
+  body .inventaris-scroll {
+    border: 1px solid transparent;
+    border-radius: 16px;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(248, 250, 255, 0.9)) padding-box,
+      linear-gradient(to bottom, #38bdf8, #6366f1, #f472b6) border-box;
+    box-shadow:
+      0 8px 24px -4px rgba(15, 23, 42, 0.06),
+      0 0 18px -3px rgba(99, 102, 241, 0.14);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+  }
+
+  body .module-container:not(#main-grid) {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 255, 0.93)) padding-box,
+      linear-gradient(to bottom, #38bdf8, #6366f1, #f472b6) border-box;
+    box-shadow: 0 14px 36px rgba(48, 62, 120, 0.12);
+  }
+
+  body .modern-filter-card,
+  body .filter-section {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 255, 0.9)) padding-box,
+      linear-gradient(to bottom, #4cc9f0, #818cf8) border-box;
+    box-shadow: 0 8px 22px rgba(48, 62, 120, 0.08);
+  }
+
+  body .modern-tool-btn.btn-primary {
+    background: linear-gradient(to bottom, #818cf8, #4f46e5);
+    border-color: #4f46e5;
+    box-shadow: 0 5px 14px rgba(79, 70, 229, 0.18);
+  }
+
+  body .modern-table thead th {
+    background: linear-gradient(to bottom, #38bdf8 0%, #4361ee 58%, #3f37c9 100%) !important;
+  }
+
+  body .modern-input:focus,
+  body .modern-select:focus {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+  }
+}
   </style>
 </head>
 <body>
@@ -5121,11 +5372,6 @@ and (max-width:1024px){
   <div class="grid-item" data-module="harian" onclick="window.location.href='nadhom.html'">
     <i class="material-icons">list_alt</i>
     <span>Harian</span>
-  </div>
-
-<div class="grid-item" data-module="kitab" onclick="window.location.href='kitab.html'">
-    <i class="material-icons">menu_book</i>
-    <span>Perpustakaan</span>
   </div>
 
   <!-- ===== KOORDINATOR UNIT ===== -->
@@ -5425,10 +5671,6 @@ and (max-width:1024px){
           <h2>Data Absensi</h2>
           <p class="module-subtitle">Rekapitulasi kehadiran santri per bulan</p>
         </div>
-      </div>
-      <div class="module-counter-pill">
-        <span>Total Santri:</span>
-        <strong id="absensiTotalCount">0</strong>
       </div>
     </div>
 
@@ -5868,45 +6110,7 @@ and (max-width:1024px){
         <p class="module-subtitle">Rata-rata nilai santri per kelas/unit</p>
       </div>
     </div>
-    <div class="module-counter-pill">
-      <span>Total Nilai:</span>
-      <strong id="nilaiTotalCount">0</strong>
-    </div>
   </div>
-
-  <!-- Modern Filter Card -->
-  <div class="modern-filter-card">
-    <div class="filter-group flex-2">
-      <label for="nilaiSearchNama">Cari Nama:</label>
-      <div class="input-icon-wrap">
-        <i class="material-icons">search</i>
-        <input id="nilaiSearchNama" class="modern-input" placeholder="Cari nama... " oninput="loadAbsensiData()">
-      </div>
-    </div>
-    <div class="filter-group flex-1">
-      <label for="nilaiSearchKelas">Kelas:</label>
-      <div class="input-icon-wrap">
-        <i class="material-icons">filter_list</i>
-        <select id="nilaiSearchKelas" class="modern-select" onchange="loadAbsensiData()">
-          <option value="semua">Semua Kelas</option>
-        </select>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modern Table Card -->
-  <div class="modern-table-card">
-    <div class="modern-table-responsive">
-      <table class="modern-table" id="nilai-table"></table>
-    </div>
-
-    <!-- Modern Pagination Bar -->
-    <div class="modern-pagination-bar">
-      <div id="nilaiPaginationInfo" class="modern-pagination-info">Menampilkan 0 data</div>
-      <div id="nilaiPaginationControls" class="modern-pagination-controls"></div>
-    </div>
-  </div>
-</div>
 
   <!-- Tab utama -->
   <div class="nilai-tabs">
@@ -5923,26 +6127,26 @@ and (max-width:1024px){
       </div>
       <div class="nilai-filter-group">
         <label for="nilaiSearchKelas">Kelas:</label>
-        <select id="nilaiSearchKelas" class="modern-select" onchange="loadAbsensiData()">
+        <select id="nilaiSearchKelas" class="modern-select">
           <option value="semua">Semua Kelas</option>
         </select>
       </div>
       <div class="nilai-filter-group">
         <label for="nilaiSearchUnit">Unit Ndalem:</label>
-        <select id="nilaiSearchUnit" class="modern-select" onchange="loadAbsensiData()">
+        <select id="nilaiSearchUnit" class="modern-select">
           <option value="semua">Semua Unit</option>
         </select>
       </div>
       <!-- Tambahan -->
       <div class="nilai-filter-group">
         <label for="nilaiSearchSemester">Semester:</label>
-        <select id="nilaiSearchSemester" class="modern-select" onchange="loadAbsensiData()">
+        <select id="nilaiSearchSemester" class="modern-select">
           <option value="semua">Semua</option>
         </select>
       </div>
       <div class="nilai-filter-group">
         <label for="nilaiSearchTahun">Tahun Ajaran:</label>
-        <select id="nilaiSearchTahun" class="modern-select" onchange="loadAbsensiData()">
+        <select id="nilaiSearchTahun" class="modern-select">
           <option value="semua">Semua</option>
         </select>
       </div>
@@ -5978,13 +6182,13 @@ and (max-width:1024px){
     <div class="nilai-filter-row">
       <div class="nilai-filter-group">
         <label for="nilaiGraphSemester">Semester:</label>
-        <select id="nilaiGraphSemester" class="modern-select" onchange="loadAbsensiData()">
+        <select id="nilaiGraphSemester" class="modern-select">
           <option value="semua">Semua</option>
         </select>
       </div>
       <div class="nilai-filter-group">
         <label for="nilaiGraphTahun">Tahun Ajaran:</label>
-        <select id="nilaiGraphTahun" class="modern-select" onchange="loadAbsensiData()">
+        <select id="nilaiGraphTahun" class="modern-select">
           <option value="semua">Semua</option>
         </select>
       </div>
@@ -6842,28 +7046,6 @@ function showModule(moduleName) {
       loadPelanggaran();
     } else if (moduleName === 'nilai') {
       initNilaiModule();
-
-      // --- Tambahkan binding tab Nilai & Grafik setiap kali modul dibuka ---
-      document.querySelectorAll('.nilai-tab').forEach(tab => {
-        tab.onclick = function () {
-          document.querySelectorAll('.nilai-tab').forEach(t => t.classList.remove('active'));
-          document.querySelectorAll('.nilai-tab-content').forEach(c => c.classList.remove('active'));
-          tab.classList.add('active');
-          document.getElementById('nilai-tab-' + tab.dataset.nilaiTab).classList.add('active');
-          if (tab.dataset.nilaiTab === 'kelas') {
-            loadNilaiData(1);
-          } else if (tab.dataset.nilaiTab === 'grafik') {
-            renderNilaiChart('kelas');
-          }
-        };
-      });
-      document.querySelectorAll('.nilai-graph-tab').forEach(tab => {
-        tab.onclick = function () {
-          document.querySelectorAll('.nilai-graph-tab').forEach(t => t.classList.remove('active'));
-          tab.classList.add('active');
-          renderNilaiChart(tab.dataset.graph);
-        };
-      });
     } else if (moduleName === 'penasehat') {
       loadPenasehat();
     } else if (moduleName === 'guru') {
@@ -7124,7 +7306,7 @@ function createSantriCard(santri) {
   const tglKeluarFormatted = formatTanggalIndo(santri.Tgl_Keluar);
 
   card.innerHTML = `
-    <img src="https://i.imgur.com/ZzF73E3.png" class="logolembaga" alt="Logo Lembaga">
+    <img src="lembaga.png" class="logolembaga" alt="Logo Lembaga" loading="lazy" decoding="async">
     <div class="santri-info">
       <img class="photo"
            src="${imgUrl}"
@@ -7229,7 +7411,7 @@ async function screenshotCard(cardElement, namaSantri) {
 
     const canvas = await html2canvas(cardElement, {
       scale: 4,                  // Kualitas tinggi untuk HP retina
-      useCORS: true,             // Agar gambar eksternal (logo Imgur) ikut kecapture
+      useCORS: true,             // Agar foto eksternal dari data ikut terambil
       backgroundColor: '#ffffff',
       logging: false             // Matikan log debug
     });
@@ -7743,8 +7925,8 @@ async function renderFullTable(data, page = 1) {
     paginatedData.forEach((santri, idx) => {
       const tr = document.createElement('tr');
       const rawImg = santri.Foto;
-      const imgUrl = rawImg ? escapeHtmlSafe(rawImg) : 'https://i.imgur.com/WyCoOTv.png';
-      const fotoCell = `<img src="${imgUrl}" alt="${escapeHtmlSafe(santri.Nama_Lengkap || 'Santri')}" class="santri-table-photo" loading="lazy" onclick="event.stopPropagation(); openPenasehatPreview('${imgUrl}')" title="Klik untuk perbesar foto" onerror="this.onerror=null;this.src='https://i.imgur.com/WyCoOTv.png'">`;
+      const imgUrl = rawImg ? escapeHtmlSafe(rawImg) : 'img/placeholder.png';
+      const fotoCell = `<img src="${imgUrl}" alt="${escapeHtmlSafe(santri.Nama_Lengkap || 'Santri')}" class="santri-table-photo" loading="lazy" onclick="event.stopPropagation(); openPenasehatPreview('${imgUrl}')" title="Klik untuk perbesar foto" onerror="this.onerror=null;this.src='img/placeholder.png'">`;
 
       const usiaText = calculateUsia(santri.Tgl_Lahir, getKhidmahRefDate());
       const masaText = calculateMasaKhidmah(santri.Mulai_Ngabdi, getKhidmahRefDate());
@@ -8260,7 +8442,7 @@ function renderAbsensiTablePage(
     return;
   }
 
-  const placeholderImg = "https://i.imgur.com/WyCoOTv.png";
+  const placeholderImg = "img/placeholder.png";
 
   for (let i = 0; i < santriList.length; i++) {
     const santri = santriList[i];
@@ -8276,14 +8458,14 @@ function renderAbsensiTablePage(
           const a = absensiMap[bulan] || { sakit: 0, izin: 0, tanpaIzin: 0 };
           return `
             <tr>              
-              <td style="border:1px solid #fde68a; text-align:left;">${bulan}</td>
-              <td style="border:1px solid #fde68a;">${a.sakit}</td>
-              <td style="border:1px solid #fde68a;">${a.izin}</td>
-              <td style="border:1px solid #fde68a;" class="${a.tanpaIzin >= 3 ? 'merah' : ''}">${a.tanpaIzin}</td>
+              <td style="border:1px solid #cfe0ff; text-align:left;">${bulan}</td>
+              <td style="border:1px solid #cfe0ff;">${a.sakit}</td>
+              <td style="border:1px solid #cfe0ff;">${a.izin}</td>
+              <td style="border:1px solid #cfe0ff;" class="${a.tanpaIzin >= 3 ? 'merah' : ''}">${a.tanpaIzin}</td>
             </tr>
           `;
         }).join('')
-      : '<tr><td colspan="5" style="border:1px solid #fde68a; padding:12px; color:#92400e;">Belum ada data absensi</td></tr>';
+      : '<tr><td colspan="5" style="border:1px solid #cfe0ff; padding:12px; color:#64748b;">Belum ada data absensi</td></tr>';
 
     const realImg = santri.Foto || placeholderImg;
 
@@ -8291,44 +8473,44 @@ function renderAbsensiTablePage(
     box.className = 'santri-box';
     box.innerHTML = `
       <!-- Identitas Santri -->
-      <table style="width:100%; margin-bottom:5px; border-collapse:collapse; text-align:center; border:1px solid #cce0ff;">
+      <table style="width:100%; margin-bottom:5px; border-collapse:collapse; text-align:center; border:1px solid #cfe0ff;">
         <thead>
           <tr>
-            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">No</th>
-            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Foto</th>
-            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Nama</th>
-            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Kls</th>
-            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Bag</th>
-            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Unit</th>
+            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">No</th>
+            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Foto</th>
+            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Nama</th>
+            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Kls</th>
+            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Bag</th>
+            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Unit</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td style="border:1px solid #fde68a;">${(page - 1) * pageSize + i + 1}</td>
-            <td style="border:1px solid #fde68a;">
+            <td style="border:1px solid #cfe0ff;">${(page - 1) * pageSize + i + 1}</td>
+            <td style="border:1px solid #cfe0ff;">
               <img 
                 src="${placeholderImg}" 
                 data-src="${realImg}" 
-                style="width:55px; height:70px; object-fit:cover; border:1px solid #f59e0b; border-radius:6px; display:block; margin:auto; box-shadow:0 2px 8px rgba(245,158,11,0.15);"
+                style="width:55px; height:70px; object-fit:cover; border:1px solid #1a73e8; border-radius:6px; display:block; margin:auto; box-shadow:0 2px 8px rgba(26,115,232,0.15);"
                 class="lazy-absensi-foto"
               >
             </td>
-            <td style="border:1px solid #fde68a; text-align:left; font-weight:600; color:#0f172a;">${santri.Nama_Lengkap ?? '-'}</td>
-            <td style="border:1px solid #fde68a;">${santri.Kelas ?? '-'}</td>
-            <td style="border:1px solid #fde68a;">${santri.Bagian ?? '-'}</td>
-            <td style="border:1px solid #fde68a;">${santri.Unit_Ndalem ?? '-'}</td>
+            <td style="border:1px solid #cfe0ff; text-align:left; font-weight:600; color:#0f172a;">${santri.Nama_Lengkap ?? '-'}</td>
+            <td style="border:1px solid #cfe0ff;">${santri.Kelas ?? '-'}</td>
+            <td style="border:1px solid #cfe0ff;">${santri.Bagian ?? '-'}</td>
+            <td style="border:1px solid #cfe0ff;">${santri.Unit_Ndalem ?? '-'}</td>
           </tr>
         </tbody>
       </table>
 
       <!-- Absensi -->
-      <table style="width:100%; border-collapse:collapse; text-align:center; border:1.5px solid #f59e0b; border-radius:12px; overflow:hidden; background:#ffffff;">
+      <table style="width:100%; border-collapse:collapse; text-align:center; border:1.5px solid #1a73e8; border-radius:12px; overflow:hidden; background:#ffffff;">
         <thead>
           <tr>			
-            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Bulan</th>
-            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Sakit</th>
-            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Izin</th>
-            <th style="border:1px solid #fde68a; background:#fef3c7; color:#92400e;">Tanpa Izin</th>
+            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Bulan</th>
+            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Sakit</th>
+            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Izin</th>
+            <th style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Tanpa Izin</th>
           </tr>
         </thead>
         <tbody>${absensiHtml}</tbody>
@@ -8421,10 +8603,10 @@ function renderAbsensiTablePage(
     style.id = 'absensi-merah-style';
     style.textContent = `
       .merah {
-        background-color: #fef3c7 !important;
-        color: #92400e !important;
+        background-color: #fef2f2 !important;
+        color: #b91c1c !important;
         font-weight: bold;
-        border: 1px solid #f59e0b !important;
+        border: 1px solid #fecaca !important;
       }
     `;
     document.head.appendChild(style);
@@ -8691,9 +8873,9 @@ async function _getLogoBase64() {
       i.crossOrigin = "Anonymous";
       i.onload = () => resolve(i);
       i.onerror = () => reject(new Error("Logo load error"));
-      i.src = "https://i.imgur.com/Irgu32G.png";
+      i.src = "icons/logo.png";
     });
-    // Logo asli 1,9 MB dan menempel di SETIAP PDF; 200px tetap tajam (kop dicetak ~16mm = >300 dpi).
+    // Resize the local logo once before reusing it in PDFs.
     const maxSize = 200;
     let w = img.naturalWidth || img.width;
     let h = img.naturalHeight || img.height;
@@ -8732,7 +8914,7 @@ async function downloadAbsensiPDF() {
 
   let currentY = topMargin;
 
-  const placeholderImg = "https://i.imgur.com/WyCoOTv.png";
+  const placeholderImg = "img/placeholder.png";
 
   // ==========================================
   // HELPER: TAMBAH HEADER KOP SURAT (HALAMAN 1 SAJA)
@@ -9401,9 +9583,9 @@ async function handleDownloadAbsensiPDF() {
   const style = document.createElement('style');
   style.id = 'pelanggaran-table-styles';
   style.textContent = `
-    /* ===== Header tabel pelanggaran merah gradasi senada ===== */
+    /* ===== Header tabel pelanggaran mengikuti tema biru ===== */
     #pelanggaran-table thead th {
-      background: linear-gradient(to bottom, #e53935, #c62828) !important;
+      background: linear-gradient(to bottom, #2196f3 0%, #1565c0 100%) !important;
       color: #fff !important;
       text-align: center;
     }
@@ -9419,9 +9601,9 @@ async function handleDownloadAbsensiPDF() {
       text-align: left;
     }
 
-    /* Header kolom sticky tetap merah */
+    /* Header kolom sticky tetap biru */
     #pelanggaran-table thead th:nth-child(2) {
-      background: linear-gradient(to bottom, #e53935, #c62828) !important;
+      background: linear-gradient(to bottom, #2196f3 0%, #1565c0 100%) !important;
       color: #fff !important;
       z-index: 3;
     }
@@ -9801,7 +9983,7 @@ async function downloadInventarisPDF(tab) {
 
     // === Header Logo ===
     try {
-      const logoUrl = "https://i.imgur.com/Irgu32G.png";
+      const logoUrl = "icons/logo.png";
       const resp = await fetch(logoUrl);
       if (resp.ok) {
         const blob = await resp.blob();
@@ -9942,7 +10124,7 @@ async function downloadInventarisPDF(tab) {
     let iconBase64 = null;
     const iconW = 25, iconH = 25;
     try {
-      const iconUrl = "https://i.imgur.com/hGH2XEl.png";
+      const iconUrl = "img/inventory-shield.png";
       const resp = await fetch(iconUrl);
       if (resp.ok) {
         const blob = await resp.blob();
@@ -10179,7 +10361,7 @@ async function downloadPelanggaranPDF() {
 	let iconBase64 = null;
 	const iconW = 35, iconH = 35;
 	try {
-	  const iconUrl = "https://i.imgur.com/A4VY8a6.png"; // ikon peringatan merah
+	  const iconUrl = "img/violation-icon.png";
 	  const resp = await fetch(iconUrl);
 	  if (resp.ok) {
 		const blob = await resp.blob();
@@ -10324,22 +10506,32 @@ function initNilaiFilters() {
 }
 
 async function initNilaiModule() {
-  try {
-    showLoading(true);
-    if (!allSantriData || !allSantriData.length) await loadSantri(); // skip jika sudah ada
+  if (nilaiInitPromise) return nilaiInitPromise;
 
-    initNilaiFilters();               // isi dropdown kelas/unit
-    await ambilSemuaBarisNilai();     // SATU permintaan baris nilai untuk tabel + dropdown + grafik
-    nilaiDropdownDict = kelompokBarisNilai(nilaiRowsCache);
-    initSemesterTahunDropdowns();     // pilih tahun ajaran berjalan sebelum tabel pertama dirender
-    await loadNilaiData(1);
-    bindNilaiTabs();                  // tab Tabel/Grafik
-    renderNilaiChart("kelas");        // grafik default memakai tahun ajaran berjalan
-  } catch (err) {
-    console.error("initNilaiModule error:", err);
-    showError("Gagal memuat modul Nilai: " + (err.message || err));
+  nilaiInitPromise = (async () => {
+    try {
+      showLoading(true);
+      if (!allSantriData || !allSantriData.length) await loadSantri();
+
+      initNilaiFilters();
+      const semuaBarisNilai = await ambilSemuaBarisNilai();
+      nilaiRowsByStudent = kelompokBarisNilai(semuaBarisNilai);
+      nilaiDropdownDict = nilaiRowsByStudent;
+      initSemesterTahunDropdowns();
+      await loadNilaiData(1);
+      bindNilaiTabs();
+    } catch (err) {
+      console.error("initNilaiModule error:", err);
+      showError("Gagal memuat modul Nilai: " + (err.message || err));
+    } finally {
+      showLoading(false);
+    }
+  })();
+
+  try {
+    await nilaiInitPromise;
   } finally {
-    showLoading(false);
+    nilaiInitPromise = null;
   }
 }
 
@@ -10392,9 +10584,16 @@ function normStambuk(x) {
 // detail per halaman, dan dropdown semester/tahun. Sebelumnya tiap ketikan di cari-nama dan tiap
 // ganti filter mengambil ulang view-nya, sehingga masuk halaman Nilai dan mencari santri terasa lambat.
 let nilaiRowsCache = null;
+let nilaiRowsByStudent = null;
+const nilaiAggregateCache = new Map();
+const NILAI_AGG_CACHE_LIMIT = 6;
+let nilaiInitPromise = null;
 
 function batasCacheNilai() {
   nilaiRowsCache = null;
+  nilaiRowsByStudent = null;
+  nilaiDropdownDict = {};
+  nilaiAggregateCache.clear();
 }
 
 async function ambilSemuaBarisNilai() {
@@ -10436,7 +10635,8 @@ function kelompokBarisNilai(rows) {
 // Signature lama dipertahankan (dipakai export & grafik); hasilnya kini dari cache yang sama.
 async function fetchNilaiForStambuksBatched(stambukList = []) {
   if (!Array.isArray(stambukList) || stambukList.length === 0) return {};
-  const semua = kelompokBarisNilai(await ambilSemuaBarisNilai());
+  const semua = nilaiRowsByStudent || kelompokBarisNilai(await ambilSemuaBarisNilai());
+  nilaiRowsByStudent = semua;
   const dict = {};
   new Set(stambukList.map(normStambuk).filter(Boolean)).forEach(key => {
     if (semua[key]) dict[key] = semua[key];
@@ -10553,7 +10753,8 @@ async function loadNilaiData(page = 1) {
     const pageSantri = students.slice(start, start + NILAI_PAGE_SIZE);
 
     try {
-      const semuaBaris = kelompokBarisNilai(await ambilSemuaBarisNilai());
+      const semuaBaris = nilaiRowsByStudent || kelompokBarisNilai(await ambilSemuaBarisNilai());
+      nilaiRowsByStudent = semuaBaris;
 
       // Dropdown semester/tahun dibangun dari SELURUH baris nilai, bukan hanya halaman aktif,
       // supaya pilihannya tidak hilang-muncul setiap pindah halaman atau ganti filter.
@@ -11010,34 +11211,94 @@ async function renderNilaiChart(mode = 'kelas') {
         datasets: [{
           label: 'Rata-rata Nilai (skala 10)',
           data: values,
-          backgroundColor: '#3b82f6'
+          backgroundColor: context => {
+            const chart = context.chart;
+            const area = chart.chartArea;
+            if (!area) return '#3b82f6';
+
+            const bar = chart.getDatasetMeta(context.datasetIndex).data[context.dataIndex];
+            const y = bar?.y ?? area.top;
+            const height = bar?.height ?? 18;
+            const gradient = chart.ctx.createLinearGradient(0, y - height / 2, 0, y + height / 2);
+            gradient.addColorStop(0, '#60a5fa');
+            gradient.addColorStop(1, '#1d4ed8');
+            return gradient;
+          },
+          borderColor: '#1d4ed8',
+          borderWidth: 1,
+          borderRadius: 10,
+          borderSkipped: false,
+          barPercentage: 0.72,
+          categoryPercentage: 0.84
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
         indexAxis: 'y',
+        animation: {
+          duration: 650,
+          easing: 'easeOutQuart'
+        },
+        interaction: {
+          intersect: false,
+          mode: 'nearest'
+        },
+        layout: {
+          padding: { top: 8, right: 28, bottom: 8, left: 4 }
+        },
         plugins: {
           legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(15, 23, 42, 0.94)',
+            titleColor: '#fff',
+            bodyColor: '#e2e8f0',
+            padding: 12,
+            cornerRadius: 10,
+            displayColors: false,
+            callbacks: {
+              label: context => `Rata-rata: ${Number(context.raw ?? 0).toFixed(2)} / 10`
+            }
+          },
           datalabels: {
             anchor: 'end',
             align: 'end',
             offset: -35,
             clamp: true,
-            color: '#3b82f6',
-            backgroundColor: '#fff',
-            borderRadius: 4,
-            padding: 4,
+            color: '#174ea6',
+            backgroundColor: 'rgba(255, 255, 255, 0.96)',
+            borderColor: 'rgba(26, 115, 232, 0.18)',
+            borderWidth: 1,
+            borderRadius: 8,
+            padding: { top: 5, right: 7, bottom: 5, left: 7 },
             font: { size: 11, weight: 'bold' },
             formatter: v => Number(v ?? 0).toFixed(2)
           }
         },
         scales: {
+          x: {
+            min: 0,
+            max: 10,
+            ticks: {
+              stepSize: 2,
+              color: '#64748b',
+              font: { size: 10, weight: '600' }
+            },
+            grid: {
+              color: 'rgba(148, 163, 184, 0.18)',
+              drawTicks: false
+            },
+            border: { display: false }
+          },
           y: {
             ticks: {
               autoSkip: false,
-              font: { size: 10 }
-            }
+              color: '#334155',
+              padding: 10,
+              font: { size: 10, weight: '600' }
+            },
+            grid: { display: false },
+            border: { display: false }
           }
         }
       }
@@ -11058,6 +11319,18 @@ async function renderNilaiChart(mode = 'kelas') {
 // Helper: agregat rata-rata & total nilai (plus banyak mapel penentu max) per santri, dari cache baris nilai.
 async function fetchNilaiAggByRpc(namaFilter = null, tahunAjaran = null, semester = null, limit = 100, offset = 0) {
   try {
+    const cacheKey = JSON.stringify([
+      String(namaFilter || '').trim().toLowerCase(),
+      tahunAjaran ?? null,
+      semester ?? null
+    ]);
+    const cached = nilaiAggregateCache.get(cacheKey);
+    if (cached) {
+      nilaiAggregateCache.delete(cacheKey);
+      nilaiAggregateCache.set(cacheKey, cached);
+      return cached.slice(offset, offset + limit);
+    }
+
     const rows = await ambilSemuaBarisNilai();
     const keyword = String(namaFilter || '').trim().toLowerCase();
 
@@ -11099,6 +11372,10 @@ async function fetchNilaiAggByRpc(namaFilter = null, tahunAjaran = null, semeste
 
     result.sort((a,b) => b.rata_rata - a.rata_rata || String(a.nama_lengkap).localeCompare(String(b.nama_lengkap)));
 
+    if (nilaiAggregateCache.size >= NILAI_AGG_CACHE_LIMIT) {
+      nilaiAggregateCache.delete(nilaiAggregateCache.keys().next().value);
+    }
+    nilaiAggregateCache.set(cacheKey, result);
     return result.slice(offset, offset + limit);
   } catch (err) {
     console.error("fetchNilaiAggByRpc failed:", err);
@@ -11362,8 +11639,8 @@ function renderPenasehatTable() {
   let rows = "";
   pageData.forEach((p, i) => {
     const masa = calculateMasaKhidmah(p.Mulai_Ngabdi, getKhidmahRefDate());
-    const fotoSrc = p.foto_url ? escapeHtmlSafe(p.foto_url) : 'https://i.imgur.com/WyCoOTv.png';
-    const fotoCell = `<img src="${fotoSrc}" class="penasehat-table-photo" loading="lazy" onclick="event.stopPropagation(); openPenasehatPreview('${fotoSrc}')" title="Klik untuk perbesar foto" onerror="this.onerror=null;this.src='https://i.imgur.com/WyCoOTv.png'">`;
+    const fotoSrc = p.foto_url ? escapeHtmlSafe(p.foto_url) : 'img/placeholder.png';
+    const fotoCell = `<img src="${fotoSrc}" class="penasehat-table-photo" loading="lazy" onclick="event.stopPropagation(); openPenasehatPreview('${fotoSrc}')" title="Klik untuk perbesar foto" onerror="this.onerror=null;this.src='img/placeholder.png'">`;
 
     let hpLink = '<span style="color:#94a3b8;">-</span>';
     if (p.Hp) {
@@ -12923,7 +13200,7 @@ hr{border:1px solid #000;margin:20px 0 20px;}
 </style>
 </head><body>
 <div class="kop">
-  <img src="https://i.imgur.com/Irgu32G.png">
+  <img src="icons/logo.png">
   <div class="identitas">
     <h1>KHUDAMA' KHARISMA</h1>
     <h2>Pondok Pesantren Lirboyo Kota Kediri Jawa Timur</h2>
@@ -13731,7 +14008,7 @@ const unit = Array.from(
 
 // ================= HEADER =================
 try {
-  const logo = await loadImageToBase64("https://i.imgur.com/Irgu32G.png");
+  const logo = await loadImageToBase64("icons/logo.png");
   if (logo) doc.addImage(logo.base64, logo.fmt, 40, 40, 60, 60);
 } catch {}
 
@@ -13941,7 +14218,7 @@ async function downloadSantriPDFCustom() {
   
   // ==== GAMBAR HEADER UTAMA (HANYA SEKALI DI HALAMAN 1) ====
   try {
-    const logoUrl = "https://i.imgur.com/Irgu32G.png";
+    const logoUrl = "icons/logo.png";
     const logoData = await loadImageToBase64(logoUrl);
     if (logoData) doc.addImage(logoData.base64, logoData.fmt, 40, 40, 60, 60);
   } catch (e) { console.warn("Logo gagal dimuat:", e); }
@@ -14561,7 +14838,7 @@ async function downloadSantriPDFKoordinasi() {
 
   // ===== HEADER =====
   try {
-    const logoUrl = "https://i.imgur.com/Irgu32G.png";
+    const logoUrl = "icons/logo.png";
     const logoData = await loadImageToBase64(logoUrl);
 
     if (logoData) {
@@ -15704,7 +15981,7 @@ async function downloadValidasiPDF() {
 
   // HEADER
   try {
-    const logo = await loadImageToBase64('https://i.imgur.com/Irgu32G.png');
+    const logo = await loadImageToBase64('icons/logo.png');
     if (logo) doc.addImage(logo.base64, logo.fmt, marginX, 30, 50, 50);
   } catch {}
 
@@ -16991,7 +17268,7 @@ async function downloadPenasehatPDF() {
 
     // ==== Kop (logo + identitas) ====
     try {
-      const logoUrl = "https://i.imgur.com/Irgu32G.png";
+      const logoUrl = "icons/logo.png";
       const logoData = await loadImageToBase64(logoUrl);
       if (logoData?.base64 || logoData) {
         const img = logoData.base64 || logoData;
@@ -17987,7 +18264,7 @@ async function downloadAbsensiMerahTrendPDF() {
 
   // ==== HEADER ====
   try {
-    const logoUrl = "https://i.imgur.com/Irgu32G.png";
+    const logoUrl = "icons/logo.png";
     const logoData = await loadImageToBase64(logoUrl);
     if (logoData?.base64) {
       const fmt = logoData.base64.includes("image/jpeg") ? "JPEG" : "PNG";
@@ -19100,18 +19377,15 @@ function closePondokModal() {
 
 
 /* =====================================================
-   🔄 PWA UPDATE HANDLER (FINAL & BULLETPROOF)
+   🔄 PWA UPDATE HANDLER
    ===================================================== */
 
 let regSW = null;
-const UPDATE_ACCEPTED_KEY = "pwa_update_accepted";
 const JEDA_CEK_UPDATE_MS = 60 * 1000;
+let pembaruanDitunda = false;
+let pembaruanSedangDiterapkan = false;
 
-/* Dua sumber "ada versi baru":
-   1) service-worker.js berubah → browser fire updatefound (hanya kalau file-nya yang berubah);
-   2) halaman ini membandingkan sidik shell-nya sendiri dengan yang ada di server. Yang kedua
-      inilah yang menangkap perubahan jindex.html, karena _headers memberi HTML
-      max-age=31536000 sehingga tanpa probe ini versi baru tidak terlihat sampai hard reload. */
+/* Cek pembaruan saat service-worker.js berubah maupun saat halaman aplikasi berubah. */
 
 function sidikDariHeader(res) {
   return res.ok ? (res.headers.get("etag") || res.headers.get("last-modified")) : null;
@@ -19134,7 +19408,7 @@ async function sidikAplikasi() {
 }
 
 /* ================= REGISTER SERVICE WORKER ================= */
-if ("serviceWorker" in navigator) {
+if ("serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
   window.addEventListener("load", async () => {
     try {
       regSW = await navigator.serviceWorker.register("/service-worker.js");
@@ -19157,7 +19431,7 @@ if ("serviceWorker" in navigator) {
 
       // Reload hanya atas permintaan user, supaya tidak ada reload mendadak di tengah input.
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (sessionStorage.getItem(UPDATE_ACCEPTED_KEY)) location.reload();
+        if (pembaruanSedangDiterapkan) location.reload();
       });
 
       await cekAdakahUpdate();
@@ -19167,7 +19441,6 @@ if ("serviceWorker" in navigator) {
       });
     } catch (err) {
       console.error("❌ SW registration failed:", err);
-      // Tanpa SW (mis. dibuka lokal) tetap kabari kalau isi file berubah.
       await cekAdakahUpdate();
       setInterval(cekUpdateBerkala, JEDA_CEK_UPDATE_MS);
     }
@@ -19176,13 +19449,13 @@ if ("serviceWorker" in navigator) {
 
 function cekUpdateBerkala() {
   cekAdakahUpdate();
-  regSW?.update().catch(() => {});
+  regSW?.update().catch((err) => console.warn("Pemeriksaan pembaruan Service Worker gagal:", err));
 }
 
 let sidikVersiBerjalan = null;
 
 async function cekAdakahUpdate() {
-  if (sessionStorage.getItem(UPDATE_ACCEPTED_KEY)) return;
+  if (pembaruanDitunda || pembaruanSedangDiterapkan) return;
 
   const sidik = await sidikAplikasi();
   if (!sidik) return;
@@ -19196,67 +19469,41 @@ async function cekAdakahUpdate() {
 
 /* ================= TOMBOL UPDATE ================= */
 function tampilkanTombolUpdate() {
-  if (sessionStorage.getItem(UPDATE_ACCEPTED_KEY)) return;
+  if (pembaruanDitunda || pembaruanSedangDiterapkan) return;
   if (document.getElementById("updatePopup")) return;
 
   const div = document.createElement("div");
   div.id = "updatePopup";
-  div.style.cssText = `
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background: #1a73e8;
-    color: #fff;
-    padding: 16px 20px;
-    border-radius: 12px;
-    box-shadow: 0 6px 16px rgba(0,0,0,.25);
-    z-index: 9999;
-    font-size: 15px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    opacity: 0;
-    transform: translateY(20px);
-    transition: all .3s ease;
-  `;
-
+  div.className = "update-popup";
+  div.setAttribute("role", "status");
+  div.setAttribute("aria-live", "polite");
   div.innerHTML = `
-    <div style="font-weight:600;display:flex;align-items:center;gap:8px;">
-      🔔 Ada versi baru aplikasi
-    </div>
-    <div style="display:flex;justify-content:flex-end;gap:8px;">
-      <button id="btnNantiUpdate"
-        style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);
-               padding:8px 14px;border-radius:8px;cursor:pointer;">
-        Nanti
-      </button>
-      <button id="btnReloadApp"
-        style="background:#ea4335;color:#fff;border:none;padding:8px 14px;border-radius:8px;
-               cursor:pointer;font-weight:600;">
-        Update aplikasi
-      </button>
+    <span class="update-popup__message">Pembaruan tersedia</span>
+    <div class="update-popup__actions">
+      <button id="btnNantiUpdate" class="update-popup__button update-popup__later" type="button">Nanti</button>
+      <button id="btnReloadApp" class="update-popup__button update-popup__apply" type="button">Perbarui</button>
     </div>
   `;
 
   document.body.appendChild(div);
-  requestAnimationFrame(() => {
-    div.style.opacity = "1";
-    div.style.transform = "translateY(0)";
-  });
+  requestAnimationFrame(() => div.classList.add("is-visible"));
 
-  div.querySelector("#btnNantiUpdate").onclick = () => div.remove();
+  div.querySelector("#btnNantiUpdate").onclick = () => {
+    pembaruanDitunda = true;
+    div.remove();
+  };
   div.querySelector("#btnReloadApp").onclick = terapkanUpdate;
 }
 
 async function terapkanUpdate() {
-  sessionStorage.setItem(UPDATE_ACCEPTED_KEY, "1");
+  pembaruanSedangDiterapkan = true;
   document.getElementById("updatePopup")?.remove();
 
   const menunggu = regSW?.waiting;
   if (menunggu) {
     // SW membuang salinan HTML yang basi lalu mengambil alih → controllerchange → reload.
     menunggu.postMessage({ type: "MUAT_ULANG" });
-    setTimeout(() => location.reload(), 1500);
+    setTimeout(() => location.reload(), 5000);
     return;
   }
 
@@ -19267,6 +19514,7 @@ async function terapkanUpdate() {
 async function buangCacheShellManual() {
   try {
     for (const nama of await caches.keys()) {
+      if (!nama.startsWith("kharisma-cache-")) continue;
       const cache = await caches.open(nama);
       for (const req of await cache.keys()) {
         const u = new URL(req.url);

@@ -6,6 +6,9 @@
 
 <title>Upload Massal Excel Absensi</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
 
@@ -15,7 +18,7 @@
   margin:0;
   padding:0;
   box-sizing:border-box;
-  font-family:Arial,sans-serif;
+  font-family:'Plus Jakarta Sans', Arial, sans-serif;
 }
 
 body{
@@ -195,6 +198,101 @@ th{
   }
 
 }
+
+body {
+  font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+  background-color: #edf2f9;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.26) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.22) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.16) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(244, 114, 182, 0.16) 0px, transparent 50%),
+    radial-gradient(rgba(148, 163, 184, 0.18) 1.2px, transparent 1.2px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+  background-attachment: fixed;
+}
+
+.container > h1 {
+  padding: 16px 20px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  color: #fff;
+  background:
+    linear-gradient(to bottom, #60a5fa, #4338ca) padding-box,
+    linear-gradient(90deg, #4cc9f0, #f72585, #7209b7) border-box;
+  box-shadow: 0 10px 24px rgba(67, 56, 202, 0.18);
+}
+
+.card,
+.summary-card,
+.table-card {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 255, 0.9)) padding-box,
+    linear-gradient(to bottom, #4cc9f0, #818cf8, #f472b6) border-box;
+  box-shadow: 0 10px 26px rgba(48, 62, 120, 0.08);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+
+.summary-card {
+  --accent-top: #38bdf8;
+  --accent-bottom: #4338ca;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 255, 0.9)) padding-box,
+    linear-gradient(to bottom, var(--accent-top), var(--accent-bottom)) border-box;
+}
+
+.summary-card.green {
+  --accent-top: #34d399;
+  --accent-bottom: #047857;
+}
+
+.summary-card.red {
+  --accent-top: #fb7185;
+  --accent-bottom: #be123c;
+}
+
+.summary-card p { color: var(--accent-bottom); }
+
+body > .container > button[onclick*="jindex.html"] {
+  background: linear-gradient(to bottom, #60a5fa, #4338ca) !important;
+  box-shadow: 0 5px 14px rgba(67, 56, 202, 0.2);
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.18);
+}
+
+.btn-preview,
+.pagination button {
+  background: linear-gradient(to bottom, #818cf8, #4f46e5);
+}
+
+.btn-upload {
+  background: linear-gradient(to bottom, #34d399, #047857);
+}
+
+.btn-refresh {
+  background: linear-gradient(to bottom, #38bdf8, #0284c7);
+}
+
+button:disabled {
+  background: #94a3b8 !important;
+  cursor: not-allowed;
+}
+
+th {
+  color: #fff;
+  background: linear-gradient(to bottom, #38bdf8 0%, #4361ee 58%, #3f37c9 100%);
+}
+
+td { border-color: #e2edff; }
+
+table tbody tr:hover { background: #eef2ff; }
 
 </style>
 </head>
