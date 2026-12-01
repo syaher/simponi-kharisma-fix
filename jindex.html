@@ -2706,6 +2706,135 @@ button:active {
   background-color: #e53935;
 }
 
+.download-options-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(5px);
+  animation: downloadDialogFade .18s ease-out;
+}
+
+.download-options-dialog {
+  width: min(100%, 440px);
+  padding: 26px;
+  border: 1px solid rgba(26, 115, 232, 0.12);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.24);
+  animation: downloadDialogIn .22s cubic-bezier(.2, .8, .2, 1);
+}
+
+.download-options-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 16px;
+  place-items: center;
+  border-radius: 17px;
+  color: var(--primary-color);
+  background: var(--primary-light);
+  font-size: 24px;
+}
+
+.download-options-dialog h2 {
+  margin: 0;
+  color: #172033;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.download-options-description {
+  margin: 7px 0 20px;
+  color: #64748b;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+.download-options-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.download-options-field label {
+  display: block;
+  margin-bottom: 6px;
+  color: #334155;
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+.download-options-field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #dbe3ef;
+  border-radius: 11px;
+  color: #172033;
+  font: inherit;
+}
+
+.download-options-field input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(26, 115, 232, .13);
+}
+
+.download-options-photo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  color: #334155;
+  background: #f5f8fc;
+  font-size: .88rem;
+  cursor: pointer;
+}
+
+.download-options-photo input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary-color);
+}
+
+.download-options-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.download-options-actions button {
+  min-height: 42px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 11px;
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .16s ease, background .16s ease;
+}
+
+.download-options-actions button:hover { transform: translateY(-1px); }
+.download-options-cancel { color: #475569; background: #eef2f7; }
+.download-options-submit { color: #fff; background: var(--primary-color); }
+.download-options-submit:hover { background: #155fc0; }
+
+@keyframes downloadDialogFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes downloadDialogIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+@media (max-width: 480px) {
+  .download-options-dialog { padding: 22px 18px; border-radius: 18px; }
+}
+
 .non-aktif-group .unit-header {
   background-color: #f8d7da;  /* merah muda lembut */
   border: 1px solid #f5c2c7;
@@ -9441,6 +9570,7 @@ async function downloadAbsensiPDF() {
       getAbsensiFilters()
     )
   );
+  showToast("PDF absensi berhasil diunduh.");
 }
 
 
@@ -9463,7 +9593,7 @@ async function handleDownloadAbsensiPDF() {
     await downloadAbsensiPDF();
   } catch (err) {
     console.error("Gagal download PDF:", err);
-    alert("Gagal download PDF.");
+    showToast("Gagal download PDF.", "error");
   } finally {
     // Kembalikan tombol seperti semula
     btn.disabled = false;
@@ -10123,6 +10253,7 @@ async function downloadInventarisPDF(tab) {
       doc.setFontSize(11);
       doc.text("Tidak ada data inventaris untuk dicetak.", pageWidth / 2, cursorY + 30, { align: "center" });
       doc.save(`${filename}_${new Date().toISOString().slice(0, 10)}.pdf`);
+      showToast("PDF inventaris berhasil diunduh.");
       return;
     }
 
@@ -10335,6 +10466,7 @@ async function downloadInventarisPDF(tab) {
 
     // === Simpan PDF ===
     doc.save(`${filename}_${new Date().toISOString().slice(0, 10)}.pdf`);
+    showToast("PDF inventaris berhasil diunduh.");
   } catch (err) {
     console.error("Error downloadInventarisPDF:", err);
     showToast("Gagal membuat PDF Inventaris", true);
@@ -10401,7 +10533,9 @@ async function downloadPelanggaranPDF() {
       doc.setFont("helvetica", "italic");
       doc.setFontSize(11);
       doc.text("Tidak ada data pelanggaran untuk dicetak.", pageWidth / 2, cursorY + 30, { align: "center" });
-      return doc.save("Laporan_Pelanggaran_Kharisma.pdf");
+      doc.save("Laporan_Pelanggaran_Kharisma.pdf");
+      showToast("PDF pelanggaran berhasil diunduh.");
+      return;
     }
 	
 	// === RINGKASAN PELANGGARAN (GRADASI MERAH) ===
@@ -10524,6 +10658,7 @@ async function downloadPelanggaranPDF() {
     doc.text(footerText, pageWidth - marginX, pageHeight - 30, { align: "right" });
 
     doc.save(`Laporan_Pelanggaran_${new Date().toISOString().slice(0, 10)}.pdf`);
+    showToast("PDF pelanggaran berhasil diunduh.");
   } catch (err) {
     console.error("Error downloadPelanggaranPDF:", err);
     showToast("Gagal membuat PDF Pelanggaran", true);
@@ -13451,6 +13586,7 @@ async function unduhGrafikNilaiVektor(hasil) {
   );
 
   pdf.save(hasil.filename);
+  showToast("PDF grafik berhasil diunduh.");
 }
 
 async function downloadNilaiPDF() {
@@ -13600,10 +13736,11 @@ async function downloadNilaiPDF() {
     );
 
     pdf.save(filename);
+    showToast("PDF nilai berhasil diunduh.");
   } catch (err) {
     console.error("❌ PDF export failed:", err);
     if (tempElement && tempElement.parentNode) tempElement.parentNode.removeChild(tempElement);
-    alert("Gagal membuat PDF: " + (err.message || err));
+    showToast("Gagal membuat PDF: " + (err.message || err), "error");
   }
 }
 
@@ -13972,28 +14109,23 @@ async function downloadSantriPDF() {
   : allSantriData;
 
   if (!exportData.length) {
-    alert("Tidak ada data!");
+    showToast("Tidak ada data untuk diunduh!", "error");
     return;
   }
- 
-  // ================= RANGE NOMOR =================
-  const startInput = prompt("Mulai dari nomor berapa?", "1");
-  if (startInput === null) return;
 
-  const endInput = prompt("Sampai nomor berapa?", "");
-  if (endInput === null) return;
+  const options = await showDownloadOptionsDialog({
+    title: "Download Data Santri",
+    count: exportData.length,
+    includePhoto: true
+  });
+  if (!options) return;
 
-  const startNo = parseInt(startInput) || 1;
-  const endNo   = parseInt(endInput) || exportData.length;
-  
-  // ================= OPSI FOTO =================
-	const withPhoto = confirm(
-	  "Download PDF DENGAN FOTO?\n\nOK = Dengan Foto\nCancel = Tanpa Foto"
-	);
-
+  const startNo = parseInt(options.start, 10) || 1;
+  const endNo = parseInt(options.end, 10) || exportData.length;
+  const withPhoto = options.withPhoto;
 
   if (startNo < 1 || endNo < startNo || startNo > exportData.length) {
-    alert("Nomor tidak valid");
+    showToast("Nomor tidak valid. Periksa kembali rentang santri.", "error");
     return;
   }
 
@@ -14020,7 +14152,7 @@ const unit = Array.from(
   });
 
   if (!slicedData.length) {
-    alert("Data kosong setelah difilter!");
+    showToast("Data kosong setelah difilter!", "error");
     return;
   }
   
@@ -14187,6 +14319,7 @@ const filename = getExportFileName(
 );
 
 doc.save(filename);
+showToast("PDF data santri berhasil diunduh.");
 
 }
 
@@ -14224,32 +14357,36 @@ async function downloadSantriPDFCustom() {
     ? lastFilteredData
     : allSantriData;
 
-  if (!exportData.length) return alert("Tidak ada data untuk diunduh!");
+  if (!exportData.length) {
+    showToast("Tidak ada data untuk diunduh!", "error");
+    return;
+  }
 
-  // ===== STEP 1: FILTER SANTRI AKTIF DULU (SEBELUM PROMPT NOMOR) =====
+  // Filter santri aktif before selecting the export range.
   const aktifSantri = exportData.filter(s =>
     String(s.Status || "").toLowerCase() === "aktif"
   );
 
   if (aktifSantri.length === 0) {
-    return alert("Tidak ada santri dengan status aktif untuk diekspor!");
+    showToast("Tidak ada santri dengan status aktif untuk diekspor!", "error");
+    return;
   }
 
-  // ===== STEP 2: PROMPT NOMOR BERDASARKAN JUMLAH SANTRI AKTIF =====
-  const startInput = prompt("Mulai dari nomor berapa? (Kosongkan untuk mulai dari 1)", "1");
-  if (startInput === null) return;
-  
-  const endInput = prompt("Sampai nomor berapa? (Kosongkan untuk semua)", "");
-  if (endInput === null) return;
+  const options = await showDownloadOptionsDialog({
+    title: "Laporan Santri Ndalem",
+    count: aktifSantri.length
+  });
+  if (!options) return;
 
-  let startNo = parseInt(startInput) || 1;
-  let endNo = parseInt(endInput) || aktifSantri.length;
+  let startNo = parseInt(options.start, 10) || 1;
+  let endNo = parseInt(options.end, 10) || aktifSantri.length;
   
   if (startNo < 1 || endNo < startNo || startNo > aktifSantri.length) {
-    return alert("Nomor tidak valid! Pastikan range sesuai jumlah santri aktif (" + aktifSantri.length + " santri).");
+    showToast(`Nomor tidak valid! Jumlah santri aktif: ${aktifSantri.length}.`, "error");
+    return;
   }
 
-  // ===== STEP 3: POTONG DATA SANTRI AKTIF BERDASARKAN NOMOR PROMPT =====
+  // Select the requested range from the active santri list.
   const filteredSantri = aktifSantri.slice(startNo - 1, endNo);
 
   // ===== AMBIL FILTER UNIT & KELAS UNTUK HEADER PDF =====
@@ -14821,6 +14958,7 @@ async function downloadSantriPDFCustom() {
   
   // ==== SIMPAN FILE ====
   doc.save(filename);
+  showToast("PDF laporan santri berhasil diunduh.");
 }
 
 // ================= DOWNLOAD SANTRI PDF KOORDINASI (HANYA SANTRI) =================
@@ -14830,7 +14968,8 @@ async function downloadSantriPDFKoordinasi() {
     : allSantriData;
 
   if (!exportData.length) {
-    return alert("Tidak ada data untuk diunduh!");
+    showToast("Tidak ada data untuk diunduh!", "error");
+    return;
   }
 
   // ===== FILTER SANTRI AKTIF =====
@@ -14839,33 +14978,26 @@ async function downloadSantriPDFKoordinasi() {
   );
 
   if (aktifSantri.length === 0) {
-    return alert("Tidak ada santri aktif!");
+    showToast("Tidak ada santri aktif!", "error");
+    return;
   }
 
-  // ===== PROMPT NOMOR =====
-  const startInput = prompt(
-    "Mulai dari nomor berapa? (Kosongkan untuk mulai dari 1)",
-    "1"
-  );
-  if (startInput === null) return;
+  const options = await showDownloadOptionsDialog({
+    title: "Laporan Santri Koordinasi",
+    count: aktifSantri.length
+  });
+  if (!options) return;
 
-  const endInput = prompt(
-    "Sampai nomor berapa? (Kosongkan untuk semua)",
-    ""
-  );
-  if (endInput === null) return;
-
-  let startNo = parseInt(startInput) || 1;
-  let endNo = parseInt(endInput) || aktifSantri.length;
+  let startNo = parseInt(options.start, 10) || 1;
+  let endNo = parseInt(options.end, 10) || aktifSantri.length;
 
   if (
     startNo < 1 ||
     endNo < startNo ||
     startNo > aktifSantri.length
   ) {
-    return alert(
-      `Nomor tidak valid! Jumlah santri aktif: ${aktifSantri.length}`
-    );
+    showToast(`Nomor tidak valid! Jumlah santri aktif: ${aktifSantri.length}.`, "error");
+    return;
   }
 
   // ===== DATA FINAL =====
@@ -15158,6 +15290,7 @@ async function downloadSantriPDFKoordinasi() {
 
   // ===== SAVE PDF =====
   doc.save("laporan-santri-koordinasi.pdf");
+  showToast("PDF koordinasi berhasil diunduh.");
 }
 
 function formatTanggalDMY(dateStr) {
@@ -15784,10 +15917,83 @@ function initSantriAutocomplete() {
   setupAutocomplete("Jam_Tugas", "Jam_Tugas");
   setupAutocomplete("Shift", "Shift");
 }
+
+function showDownloadOptionsDialog({ title, count, includePhoto = false }) {
+  return new Promise(resolve => {
+    const overlay = document.createElement("div");
+    overlay.className = "download-options-overlay";
+    overlay.setAttribute("role", "presentation");
+    overlay.innerHTML = `
+      <form class="download-options-dialog" role="dialog" aria-modal="true" aria-labelledby="downloadOptionsTitle">
+        <div class="download-options-icon" aria-hidden="true"><i class="fa-solid fa-file-pdf"></i></div>
+        <h2 id="downloadOptionsTitle"></h2>
+        <p class="download-options-description"></p>
+        <div class="download-options-fields">
+          <div class="download-options-field">
+            <label for="downloadStartNumber">Mulai dari nomor</label>
+            <input id="downloadStartNumber" type="text" inputmode="numeric" value="1">
+          </div>
+          <div class="download-options-field">
+            <label for="downloadEndNumber">Sampai nomor</label>
+            <input id="downloadEndNumber" type="text" inputmode="numeric" placeholder="Semua">
+          </div>
+        </div>
+        ${includePhoto ? `
+          <label class="download-options-photo">
+            <input id="downloadIncludePhoto" type="checkbox" checked>
+            <span>Sertakan foto santri dalam PDF</span>
+          </label>
+        ` : ""}
+        <div class="download-options-actions">
+          <button class="download-options-cancel" type="button">Batal</button>
+          <button class="download-options-submit" type="submit"><i class="fa-solid fa-download"></i> Buat PDF</button>
+        </div>
+      </form>
+    `;
+
+    const form = overlay.querySelector("form");
+    const startInput = overlay.querySelector("#downloadStartNumber");
+    const endInput = overlay.querySelector("#downloadEndNumber");
+    const photoInput = overlay.querySelector("#downloadIncludePhoto");
+    overlay.querySelector("#downloadOptionsTitle").textContent = title;
+    overlay.querySelector(".download-options-description").textContent =
+      `Atur rentang santri yang akan dimasukkan. Tersedia ${count} santri.`;
+
+    let settled = false;
+    const finish = result => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener("keydown", handleKeydown);
+      overlay.remove();
+      resolve(result);
+    };
+    const handleKeydown = event => {
+      if (event.key === "Escape") finish(null);
+    };
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      finish({
+        start: startInput.value,
+        end: endInput.value,
+        withPhoto: photoInput ? photoInput.checked : undefined
+      });
+    });
+    form.querySelector(".download-options-cancel").addEventListener("click", () => finish(null));
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) finish(null);
+    });
+    window.addEventListener("keydown", handleKeydown);
+    document.body.appendChild(overlay);
+    startInput.focus();
+    startInput.select();
+  });
+}
+
 // === Notifikasi Toast ===
 function showToast(message, type = "success") {
   const toast = document.createElement("div");
-  toast.className = "toast-message " + (type === "error" ? "error" : "");
+  toast.className = "toast-message " + (type === "error" || type === true ? "error" : "");
   toast.textContent = message;
   document.body.appendChild(toast);
   // insert delay supaya transisi CSS berjalan
@@ -15820,7 +16026,7 @@ async function handleDownloadSantri(type) {
     }
   } catch (err) {
     console.error("Download error:", err);
-    alert("Gagal download: " + err.message);
+    showToast("Gagal download: " + err.message, "error");
   } finally {
     // Kembalikan tampilan tombol
     btn.disabled = false;
@@ -15914,7 +16120,7 @@ function getSelectedValidasiCols() {
 async function downloadValidasiPDF() {
   const selectedCols = getSelectedValidasiCols();
   if (!selectedCols.length) {
-    alert('Pilih minimal 1 kolom untuk dicetak!');
+    showToast("Pilih minimal 1 kolom untuk dicetak!", "error");
     return;
   }
 
@@ -15923,14 +16129,14 @@ async function downloadValidasiPDF() {
     : allSantriData;
 
   if (!exportData.length) {
-    alert('Tidak ada data!');
+    showToast("Tidak ada data!", "error");
     return;
   }
 
   // Filter hanya santri aktif
   let aktifData = exportData.filter(s => String(s.Status || '').toLowerCase() === 'aktif');
   if (!aktifData.length) {
-    alert('Tidak ada santri aktif!');
+    showToast("Tidak ada santri aktif!", "error");
     return;
   }
 
@@ -16206,6 +16412,7 @@ async function downloadValidasiPDF() {
   const filterStr = selectedUnit.length ? `_${selectedUnit.join('-')}` : '';
   const dateStr = new Date().toISOString().slice(0, 10);
   doc.save(`Validasi_Santri${filterStr}_${dateStr}.pdf`);
+  showToast("PDF validasi berhasil diunduh.");
 
   closeValidasiModal();
 }
@@ -16258,7 +16465,7 @@ async function handleDownloadAbsensiMerahPDF() {
     await downloadAbsensiMerahTrendPDF();
   } catch (err) {
     console.error("Download error:", err);
-    alert("Gagal download: " + err.message);
+    showToast("Gagal download: " + err.message, "error");
   } finally {
     btn.disabled = false;
     btn.classList.remove('loading');
@@ -16284,7 +16491,7 @@ async function handleDownloadNilai() {
     }
   } catch (err) {
     console.error("Download error:", err);
-    alert("Gagal download: " + err.message);
+    showToast("Gagal download: " + err.message, "error");
   } finally {
     // Kembalikan tombol
     btn.disabled = false;
@@ -17301,15 +17508,22 @@ previewInventarisImage("Foto_4", "previewFoto4");
 async function downloadPenasehatPDF() {
   try {
     const exportData = (penasehatFiltered?.length ? penasehatFiltered : allPenasehatData) || [];
-    if (!exportData.length) return alert("Tidak ada data Penasehat untuk diunduh!");
+    if (!exportData.length) {
+      showToast("Tidak ada data Penasehat untuk diunduh!", "error");
+      return;
+    }
 
     const { jsPDF } = window.jspdf;
-    if (!jsPDF) return alert("Library jsPDF belum ter-load.");
+    if (!jsPDF) {
+      showToast("Library jsPDF belum ter-load.", "error");
+      return;
+    }
 
     // === A4 landscape ===
     const pdf = new jsPDF("l", "pt", "a4");
     if (typeof pdf.autoTable !== "function") {
-      return alert("Plugin jspdf-autotable belum terpasang.");
+      showToast("Plugin jspdf-autotable belum terpasang.", "error");
+      return;
     }
 
     const pageWidth  = pdf.internal.pageSize.getWidth();
@@ -17394,10 +17608,11 @@ async function downloadPenasehatPDF() {
       : `Penasehat_${today.toISOString().replace(/[:T]/g,"-").split(".")[0]}.pdf`;
 
     pdf.save(filename);
+    showToast("PDF Penasehat berhasil diunduh.");
 
   } catch (err) {
     console.error("❌ Gagal export Penasehat PDF:", err);
-    alert("Terjadi kesalahan saat membuat PDF Penasehat. Cek console.");
+    showToast("Terjadi kesalahan saat membuat PDF Penasehat.", "error");
   }
 }
 
@@ -18432,7 +18647,8 @@ else {
     if (!Array.isArray(allRows)) allRows = [];
   } catch (err) {
     console.error("Gagal fetch data:", err);
-    return alert("Gagal memuat data untuk export PDF.");
+    showToast("Gagal memuat data untuk export PDF.", "error");
+    return;
   }
 
   // ==== GROUPING BY STAMBUK ====
@@ -18664,6 +18880,7 @@ else {
 
   // ==== SIMPAN ====
   doc.save(`Rekap_Absensi_Merah_${new Date().toISOString().slice(0, 10)}.pdf`);
+  showToast("PDF rekap absensi berhasil diunduh.");
   
 }
 
