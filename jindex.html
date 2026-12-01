@@ -5337,8 +5337,13 @@ and (max-width:1024px){
     text-align: center !important;
   }
 
-  #absensi-container .santri-identity-table .santri-photo-cell::before {
-    text-align: left;
+  #absensi-container .santri-photo-cell::before {
+    content: none;
+  }
+
+  #absensi-container .santri-photo-cell img {
+    width: 80px !important;
+    height: 100px !important;
   }
 
   #absensi-container .santri-attendance-table {
@@ -8557,7 +8562,6 @@ function renderAbsensiTablePage(
       <table class="santri-identity-table" style="width:100%; margin-bottom:5px; border-collapse:collapse; text-align:center; border:1px solid #cfe0ff;">
         <thead>
           <tr>
-            <th scope="col" style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">No</th>
             <th scope="col" style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Foto</th>
             <th scope="col" style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Nama</th>
             <th scope="col" style="border:1px solid #cfe0ff; background:#e8f0fe; color:#174ea6;">Kls</th>
@@ -8567,12 +8571,11 @@ function renderAbsensiTablePage(
         </thead>
         <tbody>
           <tr>
-            <td data-label="Nomor" style="border:1px solid #cfe0ff;">${(page - 1) * pageSize + i + 1}</td>
-            <td data-label="Foto" class="santri-photo-cell" style="border:1px solid #cfe0ff;">
+            <td class="santri-photo-cell" style="border:1px solid #cfe0ff;">
               <img 
                 src="${placeholderImg}" 
                 data-src="${realImg}" 
-                style="width:55px; height:70px; object-fit:cover; border:1px solid #1a73e8; border-radius:6px; display:block; margin:auto; box-shadow:0 2px 8px rgba(26,115,232,0.15);"
+                style="width:80px; height:100px; object-fit:cover; border:1px solid #1a73e8; border-radius:6px; display:block; margin:auto; box-shadow:0 2px 8px rgba(26,115,232,0.15);"
                 class="lazy-absensi-foto"
               >
             </td>
