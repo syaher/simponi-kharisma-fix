@@ -20499,10 +20499,6 @@ async function buangCacheShellManual() {
   addMessage("assistant", "Assalamu’alaikum! Saya dapat membantu mencari informasi santri, absensi, nilai, dan fitur di Simponi Kharisma.");
   launcher.addEventListener("click", () => setOpen(!panel.classList.contains("is-open")));
   document.getElementById("kharismaAiClose").addEventListener("click", () => setOpen(false));
-  window.addEventListener("scroll", (event) => {
-    if (!panel.classList.contains("is-open") || panel.contains(event.target) || clearDialog.open) return;
-    setOpen(false);
-  }, true);
   clearButton.addEventListener("click", () => {
     if (busy) return;
     clearDialog.showModal();
