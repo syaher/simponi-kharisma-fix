@@ -262,7 +262,7 @@
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; white-space: nowrap; }
     th, td { padding: 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-    th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3), td:nth-child(8) { text-align: center; }
+    th:nth-child(1), td:nth-child(1), th:nth-child(2), td:nth-child(2), th:nth-child(7), td:nth-child(7) { text-align: center; }
     .student-photo { display: block; width: 42px; height: 48px; margin: 0 auto; border: 1px solid #dbe3ee; border-radius: 6px; background: #f8fafc; object-fit: contain; }
     th { background: #f8fafc; color: #475569; font-size: .82rem; font-weight: 700; }
     tbody tr:last-child td { border-bottom: 0; }
@@ -367,10 +367,6 @@
             <div id="studentSuggestions" class="student-suggestions" role="listbox" aria-label="Hasil pencarian siswa" hidden></div>
           </div>
           <div class="form-field">
-            <label for="recordNoTamrin">No. Tamrin</label>
-            <input id="recordNoTamrin" type="text" autocomplete="off">
-          </div>
-          <div class="form-field">
             <label for="recordYear">Tahun Ajaran</label>
             <input id="recordYear" type="text" placeholder="Contoh: 2026/2027" required>
           </div>
@@ -416,7 +412,6 @@
             <tr>
               <th>No.</th>
               <th>Foto</th>
-              <th>No. Tamrin</th>
               <th>Nama</th>
               <th>Kelas</th>
               <th>Unit Ndalem</th>
@@ -544,7 +539,7 @@
     async function loadRecords() {
       const { data, error } = await supabaseClient
         .from(TABLE_NAME)
-        .select("id, stambuk, no_tamrin, tahun_ajaran, semester, kategori, keterangan")
+        .select("id, stambuk, tahun_ajaran, semester, kategori, keterangan")
         .order("tahun_ajaran", { ascending: false })
         .order("semester", { ascending: true })
         .order("stambuk", { ascending: true });
@@ -602,7 +597,7 @@
         const message = records.length
           ? selectedCategories.length ? "Tidak ada data untuk kategori yang dipilih." : "Pilih minimal satu kategori untuk menampilkan data."
           : "Belum ada data Muhafadhoh.";
-        dataRows.innerHTML = `<tr><td class="empty-state" colspan="${isAdmin ? 11 : 10}">${message}</td></tr>`;
+        dataRows.innerHTML = `<tr><td class="empty-state" colspan="${isAdmin ? 10 : 9}">${message}</td></tr>`;
         return;
       }
 
@@ -618,7 +613,6 @@
         return `<tr>
           <td>${index + 1}</td>
           <td><img class="student-photo" src="${escapeHtml(photo)}" alt="Foto ${escapeHtml(name)}" loading="lazy" onerror="this.onerror=null;this.src='img/placeholder.png'"></td>
-          <td>${escapeHtml(record.no_tamrin || "-")}</td>
           <td>${escapeHtml(name)}</td>
           <td>${escapeHtml(studentClasses.get(String(record.stambuk)) || "-")}</td>
           <td>${escapeHtml(studentUnits.get(String(record.stambuk)) || "-")}</td>
@@ -741,11 +735,10 @@
         startY: 128,
         margin: { top: 32, right: margin, bottom: 42, left: margin },
         showHead: "firstPage",
-        head: [["No.", "Foto", "No. Tamrin", "Nama", "Kelas", "Unit Ndalem", "Tahun Ajaran", "Semester", "Kategori", "Keterangan"]],
+        head: [["No.", "Foto", "Nama", "Kelas", "Unit Ndalem", "Tahun Ajaran", "Semester", "Kategori", "Keterangan"]],
         body: exportRecords.map((record, index) => [
           index + 1,
           "",
-          record.no_tamrin || "-",
           studentNames.get(String(record.stambuk)) || "-",
           studentClasses.get(String(record.stambuk)) || "-",
           studentUnits.get(String(record.stambuk)) || "-",
@@ -761,25 +754,19 @@
         columnStyles: {
           0: { cellWidth: 26, halign: "center" },
           1: { cellWidth: 42, halign: "center" },
-          2: { cellWidth: 48 },
-          3: { cellWidth: 145 },
-          4: { cellWidth: 80 },
-          5: { cellWidth: 115 },
-          6: { cellWidth: 75, halign: "center" },
-          7: { cellWidth: 45, halign: "center" },
-          8: { cellWidth: 70 },
-          9: { cellWidth: 111 }
+          2: { cellWidth: 145 },
+          3: { cellWidth: 80 },
+          4: { cellWidth: 115 },
+          5: { cellWidth: 75, halign: "center" },
+          6: { cellWidth: 45, halign: "center" },
+          7: { cellWidth: 70 },
+          8: { cellWidth: 111 }
         },
         didParseCell: (data) => {
           if (data.section === "body" && data.column.index === 1) {
             data.cell.styles.minCellHeight = 44;
             data.cell.styles.halign = "center";
             return;
-          }
-          if (data.section !== "body" || data.column.index !== 2) return;
-          const value = Array.isArray(data.cell.text) ? data.cell.text.join(" ") : String(data.cell.text ?? "");
-          if (/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(value.trim())) {
-            data.cell.styles.halign = "center";
           }
         },
         didDrawCell: (data) => {
@@ -852,7 +839,6 @@
         const stambuk = String(record.stambuk);
         studentSearch.value = `${studentNames.get(stambuk) || stambuk} - ${stambuk}`;
       }
-      document.getElementById("recordNoTamrin").value = record?.no_tamrin || "";
       document.getElementById("recordYear").value = record?.tahun_ajaran || "";
       document.getElementById("recordSemester").value = record ? String(record.semester) : "";
       document.getElementById("recordCategory").value = record?.kategori || "";
@@ -915,24 +901,22 @@
 
       const workbook = window.XLSX.utils.book_new();
       const templateSheet = window.XLSX.utils.aoa_to_sheet([
-        ["Stambuk", "No. Tamrin", "Tahun Ajaran", "Semester", "Kategori", "Keterangan"]
+        ["Stambuk", "Tahun Ajaran", "Semester", "Kategori", "Keterangan"]
       ]);
       templateSheet["!cols"] = [
-        { wch: 16 },
         { wch: 16 },
         { wch: 18 },
         { wch: 12 },
         { wch: 16 },
         { wch: 30 }
       ];
-      templateSheet["!autofilter"] = { ref: "A1:F1" };
+      templateSheet["!autofilter"] = { ref: "A1:E1" };
       window.XLSX.utils.book_append_sheet(workbook, templateSheet, "Muhafadhoh");
 
       const guideSheet = window.XLSX.utils.aoa_to_sheet([
         ["Petunjuk Pengisian Template Muhafadhoh"],
         ["Kolom", "Ketentuan"],
         ["Stambuk", "Wajib diisi dan harus sesuai data siswa."],
-        ["No. Tamrin", "Opsional."],
         ["Tahun Ajaran", "Wajib diisi, contoh: 2026/2027."],
         ["Semester", "Wajib diisi dengan angka 1 atau 2."],
         ["Kategori", "Wajib diisi: Rodi', Mutawassit, Jayyid, atau Ghoib."],
@@ -994,7 +978,6 @@
       const columnIndex = (name, aliases = []) => headers.findIndex((header) => [name, ...aliases].includes(header));
       const columns = {
         stambuk: columnIndex("stambuk"),
-        noTamrin: columnIndex("no tamrin", ["nomor tamrin"]),
         tahunAjaran: columnIndex("tahun ajaran"),
         semester: columnIndex("semester"),
         kategori: columnIndex("kategori"),
@@ -1035,7 +1018,6 @@
 
         const record = {
           stambuk,
-          no_tamrin: columns.noTamrin >= 0 ? String(row[columns.noTamrin] ?? "").trim() || null : null,
           tahun_ajaran: tahunAjaran,
           semester,
           kategori,
@@ -1177,7 +1159,6 @@
 
       const payload = {
         stambuk: recordStudent.value,
-        no_tamrin: document.getElementById("recordNoTamrin").value.trim() || null,
         tahun_ajaran: document.getElementById("recordYear").value.trim(),
         semester: Number(document.getElementById("recordSemester").value),
         kategori: document.getElementById("recordCategory").value,

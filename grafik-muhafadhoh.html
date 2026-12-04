@@ -364,7 +364,7 @@
     }
 
     async function loadRecords() {
-      records = await fetchAll(TABLE_NAME, "id, stambuk, no_tamrin, tahun_ajaran, semester, kategori, keterangan", "id");
+      records = await fetchAll(TABLE_NAME, "id, stambuk, tahun_ajaran, semester, kategori, keterangan", "id");
       const stambuks = [...new Set(records.map((record) => String(record.stambuk)))];
       for (let offset = 0; offset < stambuks.length; offset += 200) {
         const batch = stambuks.slice(offset, offset + 200);
@@ -672,13 +672,12 @@
         tableWidth: 693,
         startY: 62,
         margin: { top: 62, right: margin, bottom: 36, left: margin },
-        head: [["No.", "Foto", "No. Tamrin", "Nama", "Kelas", "Unit Ndalem", "Tahun Ajaran", "Semester", "Kategori", "Keterangan"]],
+        head: [["No.", "Foto", "Nama", "Kelas", "Unit Ndalem", "Tahun Ajaran", "Semester", "Kategori", "Keterangan"]],
         body: exportRecords.map((record, index) => {
           const student = studentDetails.get(String(record.stambuk));
           return [
             index + 1,
             "",
-            record.no_tamrin || "-",
             student?.name || String(record.stambuk),
             student?.className || "-",
             student?.unit || "-",
@@ -695,14 +694,13 @@
         columnStyles: {
           0: { cellWidth: 24, halign: "center" },
           1: { cellWidth: 38, halign: "center" },
-          2: { cellWidth: 44 },
-          3: { cellWidth: 130 },
-          4: { cellWidth: 75 },
-          5: { cellWidth: 100 },
-          6: { cellWidth: 72, halign: "center" },
-          7: { cellWidth: 60, halign: "center" },
-          8: { cellWidth: 65 },
-          9: { cellWidth: 85 }
+          2: { cellWidth: 140 },
+          3: { cellWidth: 80 },
+          4: { cellWidth: 110 },
+          5: { cellWidth: 80, halign: "center" },
+          6: { cellWidth: 60, halign: "center" },
+          7: { cellWidth: 70 },
+          8: { cellWidth: 91 }
         },
         didParseCell: (data) => {
           if (data.section === "body" && data.column.index === 1) {
