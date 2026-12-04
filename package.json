@@ -3,9 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "echo \"No build step\""
+    "build": "echo \"No build step\"",
+    "dev:ai": "netlify dev --port 8765"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.44.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "^27.22.0"
   }
 }

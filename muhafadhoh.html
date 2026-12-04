@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1565c0">
+  <link rel="icon" type="image/png" href="icons/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <title>Muhafadhoh - KHUDAMA' KHARISMA</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f5f7fb;
+      color: #1e293b;
+      font: 16px/1.5 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .module-container { width: 100%; max-width: 100%; padding: 12px 18px; }
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 10px 18px;
+      border: 1px solid #e2e8f0;
+      border-radius: 40px;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+      color: #1a73e8;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .back-button:hover { background: #f1f5f9; transform: translateX(-3px); }
+    .module-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding: 0 0 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .module-icon {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      place-items: center;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #2196f3, #0d47a1);
+      box-shadow: 0 6px 16px rgba(21, 101, 192, .28);
+      color: #fff;
+    }
+    .module-icon .material-icons { font-size: 30px; }
+    h1 { margin: 0; font-size: 1.45rem; line-height: 1.3; }
+    .subtitle { margin: 4px 0 0; color: #64748b; font-size: .92rem; }
+    .module-tabs {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 18px;
+      padding: 5px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #eaf0f8;
+    }
+    .module-tab {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      color: #475569;
+      font-size: .88rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .module-tab[aria-current="page"] {
+      background: #fff;
+      color: #1565c0;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, .12);
+    }
+    .category-card, .table-card {
+      margin-bottom: 18px;
+      padding: 18px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+    }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 14px;
+      color: #334155;
+      font-size: 1rem;
+    }
+    .section-heading .material-icons { color: #1565c0; font-size: 21px; }
+    .category-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .category-option {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 13px;
+      border: 1px solid #dbe3ee;
+      border-radius: 11px;
+      background: #fff;
+      color: #334155;
+      font-size: .88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color .16s ease, background .16s ease, color .16s ease;
+    }
+    .category-option:has(input:checked) {
+      border-color: #93c5fd;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .category-option input {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+    .category-option-all {
+      border-color: #bfdbfe;
+      background: #f8fbff;
+    }
+    .category-divider {
+      width: 1px;
+      height: 26px;
+      background: #e2e8f0;
+    }
+    .status-message {
+      margin: 0 0 16px;
+      padding: 12px 14px;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      background: #eff6ff;
+      color: #1e40af;
+    }
+    .status-message[data-type="error"] {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+    .status-message[data-type="success"] {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+      color: #166534;
+    }
+    .login-link {
+      display: inline-block;
+      margin: -6px 0 16px;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+    .admin-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .primary-button, .secondary-button, .row-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 10px;
+      font: inherit;
+      font-size: .88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary-button { background: #1565c0; color: #fff; }
+    .primary-button:hover { background: #0d47a1; }
+    .secondary-button { border: 1px solid #cbd5e1; background: #fff; color: #475569; }
+    .secondary-button:hover { background: #f8fafc; }
+    .import-label { margin: 0; cursor: pointer; }
+    .editor-card {
+      margin-bottom: 18px;
+      padding: 18px;
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
+      background: #eff6ff;
+    }
+    .editor-card h2 { margin: 0 0 16px; font-size: 1.05rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .form-field { display: flex; flex-direction: column; gap: 6px; }
+    .form-field.full-width { grid-column: 1 / -1; }
+    .student-picker { position: relative; }
+    .form-field label { color: #475569; font-size: .84rem; font-weight: 700; }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #fff;
+      color: #1e293b;
+      font: inherit;
+      font-size: .9rem;
+    }
+    .form-field textarea { min-height: 84px; resize: vertical; }
+    .student-suggestions {
+      position: absolute;
+      z-index: 5;
+      top: 100%;
+      right: 0;
+      left: 0;
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, .14);
+    }
+    .student-suggestion {
+      display: flex;
+      width: 100%;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 10px 12px;
+      border: 0;
+      border-bottom: 1px solid #e2e8f0;
+      background: #fff;
+      color: #1e293b;
+      cursor: pointer;
+      font: inherit;
+      text-align: left;
+    }
+    .student-suggestion:last-child { border-bottom: 0; }
+    .student-suggestion:hover, .student-suggestion:focus { background: #eff6ff; outline: none; }
+    .student-suggestion small, .student-no-results { color: #64748b; font-size: .8rem; }
+    .student-no-results { padding: 10px 12px; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 15px; }
+    .table-heading { margin-bottom: 14px; }
+    .table-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .table-title-row .section-heading { margin: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    th, td { padding: 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3), td:nth-child(8) { text-align: center; }
+    .student-photo { display: block; width: 42px; height: 48px; margin: 0 auto; border: 1px solid #dbe3ee; border-radius: 6px; background: #f8fafc; object-fit: contain; }
+    th { background: #f8fafc; color: #475569; font-size: .82rem; font-weight: 700; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .empty-state { padding: 30px 12px; color: #64748b; text-align: center; }
+    .row-actions { display: flex; gap: 6px; }
+    .row-button { min-height: 34px; padding: 6px 9px; font-size: .8rem; }
+    .row-button.edit { background: #dbeafe; color: #1d4ed8; }
+    .row-button.delete { background: #fee2e2; color: #b91c1c; }
+    @media (max-width: 600px) {
+      .module-container { padding: 12px; }
+      .category-card, .table-card { padding: 14px; }
+      .module-header { align-items: flex-start; }
+      h1 { font-size: 1.25rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-field.full-width { grid-column: auto; }
+      .table-title-row { align-items: flex-start; flex-direction: column; }
+      .module-tabs { width: 100%; }
+      .module-tab { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="module-container">
+    <a class="back-button" href="jindex.html">
+      <i class="material-icons" aria-hidden="true">arrow_back</i>
+      <span>Kembali ke Menu Utama</span>
+    </a>
+    <header class="module-header">
+      <div class="module-icon" aria-hidden="true">
+        <i class="material-icons">menu_book</i>
+      </div>
+      <div>
+        <h1 id="page-title">Muhafadhoh</h1>
+        <p class="subtitle">Data hafalan Al-Quran/Hadis/Nadhom siswa untuk Muhafadhoh.</p>
+      </div>
+    </header>
+    <nav class="module-tabs" aria-label="Halaman Muhafadhoh">
+      <a class="module-tab" href="muhafadhoh.html" aria-current="page">
+        <i class="material-icons" aria-hidden="true">table_rows</i>
+        Data
+      </a>
+      <a class="module-tab" href="grafik-muhafadhoh.html">
+        <i class="material-icons" aria-hidden="true">bar_chart</i>
+        Grafik
+      </a>
+    </nav>
+    <section class="category-card" aria-labelledby="category-title">
+      <h2 class="section-heading" id="category-title">
+        <i class="material-icons" aria-hidden="true">filter_alt</i>
+        Filter Kategori
+      </h2>
+      <div class="category-options" role="group" aria-label="Pilih kategori Muhafadhoh">
+        <label class="category-option category-option-all">
+          <input id="categoryAll" type="checkbox" checked>
+          <span>Semua Kategori</span>
+        </label>
+        <span class="category-divider" aria-hidden="true"></span>
+        <label class="category-option">
+          <input class="category-filter-checkbox" type="checkbox" value="Rodi'" checked>
+          <span>Rodi'</span>
+        </label>
+        <label class="category-option">
+          <input class="category-filter-checkbox" type="checkbox" value="Mutawassit" checked>
+          <span>Mutawassit</span>
+        </label>
+        <label class="category-option">
+          <input class="category-filter-checkbox" type="checkbox" value="Jayyid" checked>
+          <span>Jayyid</span>
+        </label>
+        <label class="category-option">
+          <input class="category-filter-checkbox" type="checkbox" value="Ghoib" checked>
+          <span>Ghoib</span>
+        </label>
+      </div>
+    </section>
+    <div id="statusMessage" class="status-message" role="status" aria-live="polite">Memuat data...</div>
+    <a id="loginLink" class="login-link" href="index.html" hidden>Masuk ke aplikasi</a>
+    <div id="adminToolbar" class="admin-toolbar" hidden>
+      <button id="downloadTemplateButton" class="secondary-button" type="button">
+        <i class="material-icons" aria-hidden="true">download</i>
+        Unduh Template
+      </button>
+      <label class="primary-button import-label" for="excelImportFile">
+        <i class="material-icons" aria-hidden="true">upload_file</i>
+        Import Excel
+      </label>
+      <input id="excelImportFile" type="file" accept=".xlsx,.xls" hidden>
+      <button id="addRecordButton" class="primary-button" type="button">
+        <i class="material-icons" aria-hidden="true">add</i>
+        Tambah Data
+      </button>
+    </div>
+    <section id="editorCard" class="editor-card" aria-labelledby="editorTitle" hidden>
+      <h2 id="editorTitle">Tambah Data Muhafadhoh</h2>
+      <form id="recordForm">
+        <input id="recordId" type="hidden">
+        <div class="form-grid">
+          <div class="form-field student-picker">
+            <label for="studentSearch">Cari Nama / Stambuk</label>
+            <input id="studentSearch" type="search" placeholder="Ketik nama atau stambuk..." autocomplete="off" aria-autocomplete="list" aria-controls="studentSuggestions" aria-expanded="false">
+            <input id="recordStudent" type="hidden">
+            <div id="studentSuggestions" class="student-suggestions" role="listbox" aria-label="Hasil pencarian siswa" hidden></div>
+          </div>
+          <div class="form-field">
+            <label for="recordNoTamrin">No. Tamrin</label>
+            <input id="recordNoTamrin" type="text" autocomplete="off">
+          </div>
+          <div class="form-field">
+            <label for="recordYear">Tahun Ajaran</label>
+            <input id="recordYear" type="text" placeholder="Contoh: 2026/2027" required>
+          </div>
+          <div class="form-field">
+            <label for="recordSemester">Semester</label>
+            <select id="recordSemester" required>
+              <option value="">Pilih semester</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="recordCategory">Kategori</label>
+            <select id="recordCategory" required>
+              <option value="">Pilih kategori</option>
+              <option value="Rodi'">Rodi'</option>
+              <option value="Mutawassit">Mutawassit</option>
+              <option value="Jayyid">Jayyid</option>
+              <option value="Ghoib">Ghoib</option>
+            </select>
+          </div>
+          <div class="form-field full-width">
+            <label for="recordNote">Keterangan</label>
+            <textarea id="recordNote" rows="3"></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="cancelEditButton" class="secondary-button" type="button">Batal</button>
+          <button class="primary-button" type="submit">Simpan</button>
+        </div>
+      </form>
+    </section>
+    <section class="table-card" aria-labelledby="student-table-title">
+      <div class="table-title-row">
+        <h2 class="section-heading table-heading" id="student-table-title">
+          <i class="material-icons" aria-hidden="true">menu_book</i>
+          Data Siswa
+        </h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Foto</th>
+              <th>No. Tamrin</th>
+              <th>Nama</th>
+              <th>Kelas</th>
+              <th>Unit Ndalem</th>
+              <th>Tahun Ajaran</th>
+              <th>Semester</th>
+              <th>Kategori</th>
+              <th>Keterangan</th>
+              <th id="actionsHeader" hidden>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="dataRows">
+            <tr>
+              <td class="empty-state" colspan="10">Data siswa akan ditampilkan di sini.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+    const SUPABASE_URL = "https://oflkibeaesvwzdzyvdfy.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mbGtpYmVhZXN2d3pkenl2ZGZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ4NDIyOTQsImV4cCI6MjA3MDQxODI5NH0.MMcdx7g54R9kqFdfkDPP57gNPCnxGLKWHhexTAcJ2io";
+    const TABLE_NAME = "muhafadhoh";
+    const KELAS_ORDER = [
+      "V Ibtidaiyah", "VI Ibtidaiyah",
+      "I Tsanawiyah", "II Tsanawiyah", "III Tsanawiyah",
+      "I Aliyah", "II Aliyah", "III Aliyah",
+      "I-II Ma'had Aly", "III-IV Ma'had Aly", "V-VI Ma'had Aly",
+      "I'dadiyah I", "I'dadiyah II", "I'dadiyah III", "Kelas Khusus"
+    ];
+    const PAGE_SIZE = 1000;
+    let supabaseClient;
+    let isAdmin = false;
+    let records = [];
+    let students = [];
+    let studentNames = new Map();
+    let studentClasses = new Map();
+    let studentUnits = new Map();
+    let studentPhotos = new Map();
+
+    const statusMessage = document.getElementById("statusMessage");
+    const loginLink = document.getElementById("loginLink");
+    const adminToolbar = document.getElementById("adminToolbar");
+    const editorCard = document.getElementById("editorCard");
+    const recordForm = document.getElementById("recordForm");
+    const recordId = document.getElementById("recordId");
+    const studentSearch = document.getElementById("studentSearch");
+    const recordStudent = document.getElementById("recordStudent");
+    const studentSuggestions = document.getElementById("studentSuggestions");
+    const dataRows = document.getElementById("dataRows");
+    const categoryAll = document.getElementById("categoryAll");
+    const categoryFilterCheckboxes = [...document.querySelectorAll(".category-filter-checkbox")];
+
+    function getSelectedCategories() {
+      return categoryFilterCheckboxes.filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.value);
+    }
+
+    function syncCategorySelection() {
+      const selectedCount = getSelectedCategories().length;
+      categoryAll.checked = selectedCount === categoryFilterCheckboxes.length;
+      categoryAll.indeterminate = selectedCount > 0 && selectedCount < categoryFilterCheckboxes.length;
+    }
+
+    function setStatus(message, type = "info") {
+      statusMessage.textContent = message;
+      statusMessage.dataset.type = type;
+      statusMessage.hidden = !message;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    async function fetchAllStudents() {
+      const result = [];
+      let offset = 0;
+      while (true) {
+        const { data, error } = await supabaseClient
+          .from("santri_kharisma")
+          .select("Stambuk, Nama_Lengkap, Kelas, Unit_Ndalem, Foto")
+          .order("Nama_Lengkap")
+          .range(offset, offset + PAGE_SIZE - 1);
+        if (error) throw error;
+        result.push(...(data || []));
+        if (!data || data.length < PAGE_SIZE) return result;
+        offset += PAGE_SIZE;
+      }
+    }
+
+    function renderStudentSuggestions(query = studentSearch.value) {
+      const normalizedQuery = query.trim().toLocaleLowerCase();
+      const filteredStudents = students.filter((student) => {
+        const stambuk = String(student.Stambuk ?? "").toLocaleLowerCase();
+        const name = String(student.Nama_Lengkap ?? "").toLocaleLowerCase();
+        return !normalizedQuery || name.includes(normalizedQuery) || stambuk.includes(normalizedQuery);
+      });
+      if (!normalizedQuery) {
+        studentSuggestions.innerHTML = "";
+        studentSuggestions.hidden = true;
+        studentSearch.setAttribute("aria-expanded", "false");
+        return;
+      }
+      if (!filteredStudents.length) {
+        studentSuggestions.innerHTML = '<div class="student-no-results">Siswa tidak ditemukan.</div>';
+      } else {
+        studentSuggestions.innerHTML = filteredStudents.map((student) => {
+          const stambuk = String(student.Stambuk ?? "");
+          const name = student.Nama_Lengkap || stambuk;
+          return `<button class="student-suggestion" type="button" role="option" data-stambuk="${escapeHtml(stambuk)}" aria-selected="false">
+            <span>${escapeHtml(name)}</span>
+            <small>Stambuk: ${escapeHtml(stambuk)}</small>
+          </button>`;
+        }).join("");
+      }
+      studentSuggestions.hidden = false;
+      studentSearch.setAttribute("aria-expanded", "true");
+    }
+
+    async function loadRecords() {
+      const { data, error } = await supabaseClient
+        .from(TABLE_NAME)
+        .select("id, stambuk, no_tamrin, tahun_ajaran, semester, kategori, keterangan")
+        .order("tahun_ajaran", { ascending: false })
+        .order("semester", { ascending: true })
+        .order("stambuk", { ascending: true });
+      if (error) throw error;
+      records = data || [];
+
+      const stambuks = [...new Set(records.map((record) => String(record.stambuk)))];
+      if (stambuks.length) {
+        const { data: matchingStudents, error: studentsError } = await supabaseClient
+          .from("santri_kharisma")
+          .select("Stambuk, Nama_Lengkap, Kelas, Unit_Ndalem, Foto")
+          .in("Stambuk", stambuks);
+        if (studentsError) throw studentsError;
+        matchingStudents?.forEach((student) => {
+            const stambuk = String(student.Stambuk);
+            studentNames.set(stambuk, student.Nama_Lengkap || stambuk);
+            studentClasses.set(stambuk, student.Kelas || "-");
+            studentUnits.set(stambuk, student.Unit_Ndalem || "-");
+            studentPhotos.set(stambuk, student.Foto || "");
+        });
+      }
+
+      records.sort((a, b) => {
+        const kelasA = studentClasses.get(String(a.stambuk)) || "";
+        const kelasB = studentClasses.get(String(b.stambuk)) || "";
+        const indexA = KELAS_ORDER.indexOf(kelasA);
+        const indexB = KELAS_ORDER.indexOf(kelasB);
+        const rankA = indexA < 0 ? KELAS_ORDER.length : indexA;
+        const rankB = indexB < 0 ? KELAS_ORDER.length : indexB;
+        if (rankA !== rankB) return rankA - rankB;
+
+        if (indexA < 0 && indexB < 0) {
+          const kelasComparison = kelasA.localeCompare(kelasB, "id", { numeric: true, sensitivity: "base" });
+          if (kelasComparison) return kelasComparison;
+        }
+
+        const nameA = studentNames.get(String(a.stambuk)) || a.stambuk;
+        const nameB = studentNames.get(String(b.stambuk)) || b.stambuk;
+        const nameComparison = nameA.localeCompare(nameB, "id", { numeric: true, sensitivity: "base" });
+        if (nameComparison) return nameComparison;
+
+        const yearComparison = String(b.tahun_ajaran).localeCompare(String(a.tahun_ajaran), "id", { numeric: true });
+        if (yearComparison) return yearComparison;
+        return Number(a.semester) - Number(b.semester);
+      });
+
+      renderRecords();
+    }
+
+    function renderRecords() {
+      document.getElementById("actionsHeader").hidden = !isAdmin;
+      const selectedCategories = getSelectedCategories();
+      const visibleRecords = records.filter((record) => selectedCategories.includes(record.kategori));
+      if (!visibleRecords.length) {
+        const message = records.length
+          ? selectedCategories.length ? "Tidak ada data untuk kategori yang dipilih." : "Pilih minimal satu kategori untuk menampilkan data."
+          : "Belum ada data Muhafadhoh.";
+        dataRows.innerHTML = `<tr><td class="empty-state" colspan="${isAdmin ? 11 : 10}">${message}</td></tr>`;
+        return;
+      }
+
+      dataRows.innerHTML = visibleRecords.map((record, index) => {
+        const name = studentNames.get(String(record.stambuk)) || "-";
+        const photo = studentPhotos.get(String(record.stambuk)) || "img/placeholder.png";
+        const actions = isAdmin
+          ? `<td><div class="row-actions">
+              <button class="row-button edit" type="button" data-action="edit" data-id="${escapeHtml(record.id)}">Ubah</button>
+              <button class="row-button delete" type="button" data-action="delete" data-id="${escapeHtml(record.id)}">Hapus</button>
+            </div></td>`
+          : "";
+        return `<tr>
+          <td>${index + 1}</td>
+          <td><img class="student-photo" src="${escapeHtml(photo)}" alt="Foto ${escapeHtml(name)}" loading="lazy" onerror="this.onerror=null;this.src='img/placeholder.png'"></td>
+          <td>${escapeHtml(record.no_tamrin || "-")}</td>
+          <td>${escapeHtml(name)}</td>
+          <td>${escapeHtml(studentClasses.get(String(record.stambuk)) || "-")}</td>
+          <td>${escapeHtml(studentUnits.get(String(record.stambuk)) || "-")}</td>
+          <td>${escapeHtml(record.tahun_ajaran)}</td>
+          <td>${escapeHtml(record.semester)}</td>
+          <td>${escapeHtml(record.kategori)}</td>
+          <td>${escapeHtml(record.keterangan || "-")}</td>
+          ${actions}
+        </tr>`;
+      }).join("");
+    }
+
+    function loadLogoForPdf() {
+      return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = image.naturalWidth;
+            canvas.height = image.naturalHeight;
+            const context = canvas.getContext("2d");
+            if (!context) throw new Error("Canvas tidak tersedia untuk memuat logo PDF.");
+            context.drawImage(image, 0, 0);
+            resolve(canvas.toDataURL("image/png"));
+          } catch (error) {
+            reject(error);
+          }
+        };
+        image.onerror = () => reject(new Error("Logo PDF gagal dimuat."));
+        image.src = "icons/logo.png";
+      });
+    }
+
+    function loadPhotoForPdf(url) {
+      return new Promise((resolve, reject) => {
+        const image = new Image();
+        if (/^https?:\/\//i.test(url)) image.crossOrigin = "Anonymous";
+        image.onload = () => {
+          try {
+            const maxWidth = 240;
+            const maxHeight = 320;
+            const scale = Math.min(1, maxWidth / image.naturalWidth, maxHeight / image.naturalHeight);
+            const width = Math.max(1, Math.round(image.naturalWidth * scale));
+            const height = Math.max(1, Math.round(image.naturalHeight * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const context = canvas.getContext("2d");
+            if (!context) throw new Error("Canvas tidak tersedia untuk memuat foto PDF.");
+            context.fillStyle = "#ffffff";
+            context.fillRect(0, 0, width, height);
+            context.drawImage(image, 0, 0, width, height);
+            resolve({
+              data: canvas.toDataURL("image/jpeg", 0.84),
+              width,
+              height
+            });
+          } catch (error) {
+            reject(error);
+          }
+        };
+        image.onerror = () => reject(new Error(`Foto gagal dimuat: ${url}`));
+        image.src = url;
+      });
+    }
+
+    async function loadPdfPhotos(exportRecords) {
+      let placeholder = null;
+      try {
+        placeholder = await loadPhotoForPdf("img/placeholder.png");
+      } catch (error) {
+        console.warn("Gagal memuat placeholder foto untuk PDF:", error);
+      }
+
+      const photos = new Array(exportRecords.length);
+      const batchSize = 8;
+      for (let offset = 0; offset < exportRecords.length; offset += batchSize) {
+        const batch = exportRecords.slice(offset, offset + batchSize);
+        const batchPhotos = await Promise.all(batch.map(async (record) => {
+          const photoUrl = studentPhotos.get(String(record.stambuk));
+          if (!photoUrl) return placeholder;
+          try {
+            return await loadPhotoForPdf(photoUrl);
+          } catch (error) {
+            console.warn(`Gagal memuat foto siswa ${record.stambuk}; menggunakan placeholder.`, error);
+            return placeholder;
+          }
+        }));
+        batchPhotos.forEach((photo, index) => {
+          photos[offset + index] = photo;
+        });
+      }
+      return photos;
+    }
+
+    async function downloadMuhafadhohPdf() {
+      const selectedCategories = getSelectedCategories();
+      const exportRecords = records.filter((record) => selectedCategories.includes(record.kategori));
+      if (!exportRecords.length) {
+        setStatus("Tidak ada data untuk diunduh pada kategori yang dipilih.", "error");
+        return;
+      }
+      if (!window.jspdf?.jsPDF) throw new Error("Library jsPDF gagal dimuat.");
+
+      const logo = await loadLogoForPdf();
+      const photos = await loadPdfPhotos(exportRecords);
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4", compress: true });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 32;
+      const dateLabel = new Date().toLocaleString("id-ID");
+      const categoryLabel = selectedCategories.length === categoryFilterCheckboxes.length
+        ? "Semua Kategori"
+        : selectedCategories.join(", ");
+      const semesters = [...new Set(exportRecords.map((record) => Number(record.semester)).filter((semester) => semester === 1 || semester === 2))].sort();
+      const reportTitle = `LAPORAN DATA MUHAFADHOH${semesters.includes(2) ? " AKHIRUSSANAH" : ""}`;
+
+      pdf.autoTable({
+        startY: 128,
+        margin: { top: 32, right: margin, bottom: 42, left: margin },
+        showHead: "firstPage",
+        head: [["No.", "Foto", "No. Tamrin", "Nama", "Kelas", "Unit Ndalem", "Tahun Ajaran", "Semester", "Kategori", "Keterangan"]],
+        body: exportRecords.map((record, index) => [
+          index + 1,
+          "",
+          record.no_tamrin || "-",
+          studentNames.get(String(record.stambuk)) || "-",
+          studentClasses.get(String(record.stambuk)) || "-",
+          studentUnits.get(String(record.stambuk)) || "-",
+          record.tahun_ajaran || "-",
+          String(record.semester || "-"),
+          record.kategori || "-",
+          record.keterangan || "-"
+        ]),
+        theme: "grid",
+        styles: { font: "helvetica", fontSize: 8, cellPadding: 4, overflow: "linebreak", valign: "middle" },
+        headStyles: { fillColor: [21, 101, 192], textColor: [255, 255, 255], fontStyle: "bold", halign: "center" },
+        alternateRowStyles: { fillColor: [245, 249, 255] },
+        columnStyles: {
+          0: { cellWidth: 26, halign: "center" },
+          1: { cellWidth: 42, halign: "center" },
+          2: { cellWidth: 48 },
+          3: { cellWidth: 145 },
+          4: { cellWidth: 80 },
+          5: { cellWidth: 115 },
+          6: { cellWidth: 75, halign: "center" },
+          7: { cellWidth: 45, halign: "center" },
+          8: { cellWidth: 70 },
+          9: { cellWidth: 111 }
+        },
+        didParseCell: (data) => {
+          if (data.section === "body" && data.column.index === 1) {
+            data.cell.styles.minCellHeight = 44;
+            data.cell.styles.halign = "center";
+            return;
+          }
+          if (data.section !== "body" || data.column.index !== 2) return;
+          const value = Array.isArray(data.cell.text) ? data.cell.text.join(" ") : String(data.cell.text ?? "");
+          if (/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(value.trim())) {
+            data.cell.styles.halign = "center";
+          }
+        },
+        didDrawCell: (data) => {
+          if (data.section !== "body" || data.column.index !== 1) return;
+          const photo = photos[data.row.index];
+          if (!photo) return;
+          const maxWidth = Math.max(1, data.cell.width - 8);
+          const maxHeight = Math.max(1, data.cell.height - 8);
+          const scale = Math.min(maxWidth / photo.width, maxHeight / photo.height);
+          const width = photo.width * scale;
+          const height = photo.height * scale;
+          const x = data.cell.x + (data.cell.width - width) / 2;
+          const y = data.cell.y + (data.cell.height - height) / 2;
+          pdf.addImage(photo.data, "JPEG", x, y, width, height);
+        },
+        didDrawPage: (data) => {
+          if (data.pageNumber !== 1) return;
+          pdf.addImage(logo, "PNG", margin, 24, 50, 50);
+          pdf.setTextColor(25, 45, 70);
+          pdf.setFont("helvetica", "bold");
+          pdf.setFontSize(16);
+          pdf.text("KHUDAMA' KHARISMA", pageWidth / 2, 38, { align: "center" });
+          pdf.setFont("helvetica", "normal");
+          pdf.setFontSize(10);
+          pdf.text("Pondok Pesantren Lirboyo Kota Kediri Jawa Timur", pageWidth / 2, 55, { align: "center" });
+          pdf.setFontSize(8);
+          pdf.text("Sekretariat: Kantor KHARISMA Gedung Nafis Lt. 02 Lirboyo Kota Kediri", pageWidth / 2, 69, { align: "center" });
+          pdf.setDrawColor(21, 101, 192);
+          pdf.setLineWidth(1);
+          pdf.line(margin, 82, pageWidth - margin, 82);
+          pdf.setFont("helvetica", "bold");
+          pdf.setFontSize(11);
+          pdf.text(reportTitle, pageWidth / 2, 99, { align: "center" });
+          pdf.setFont("helvetica", "normal");
+          pdf.setFontSize(9);
+          pdf.text(`Semester: ${semesters.join(" & ") || "-"}   |   Kategori: ${categoryLabel}   |   Jumlah data: ${exportRecords.length}`, pageWidth / 2, 114, { align: "center" });
+        }
+      });
+
+      const pageCount = pdf.internal.getNumberOfPages();
+      for (let pageNumber = 1; pageNumber <= pageCount; pageNumber++) {
+        pdf.setPage(pageNumber);
+        pdf.setDrawColor(190, 198, 208);
+        pdf.setLineWidth(0.5);
+        pdf.line(margin, pageHeight - 29, pageWidth - margin, pageHeight - 29);
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(8);
+        pdf.setTextColor(80, 90, 100);
+        pdf.text(`Halaman ${pageNumber} dari ${pageCount}`, pageWidth / 2, pageHeight - 15, { align: "center" });
+        if (pageNumber === pageCount) {
+          pdf.setFont("helvetica", "italic");
+          pdf.text(`Admin KHARISMA • ${dateLabel}`, pageWidth - margin, pageHeight - 15, { align: "right" });
+        }
+      }
+
+      const fileCategory = selectedCategories.length === categoryFilterCheckboxes.length
+        ? "semua-kategori"
+        : selectedCategories.map((category) => category.toLowerCase().replace(/[^a-z0-9]+/g, "-")).join("-");
+      pdf.save(`Laporan_Muhafadhoh_${fileCategory}.pdf`);
+    }
+
+    function openEditor(record = null) {
+      if (!isAdmin) return;
+      recordForm.reset();
+      recordId.value = record ? String(record.id) : "";
+      recordStudent.value = record ? String(record.stambuk) : "";
+      studentSuggestions.hidden = true;
+      studentSearch.setAttribute("aria-expanded", "false");
+      if (record) {
+        const stambuk = String(record.stambuk);
+        studentSearch.value = `${studentNames.get(stambuk) || stambuk} - ${stambuk}`;
+      }
+      document.getElementById("recordNoTamrin").value = record?.no_tamrin || "";
+      document.getElementById("recordYear").value = record?.tahun_ajaran || "";
+      document.getElementById("recordSemester").value = record ? String(record.semester) : "";
+      document.getElementById("recordCategory").value = record?.kategori || "";
+      document.getElementById("recordNote").value = record?.keterangan || "";
+      document.getElementById("editorTitle").textContent = record ? "Ubah Data Muhafadhoh" : "Tambah Data Muhafadhoh";
+      editorCard.hidden = false;
+      editorCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function initializePage() {
+      try {
+        if (!window.supabase?.createClient) throw new Error("Supabase JS gagal dimuat.");
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!sessionData.session) {
+          setStatus("Sesi login belum tersedia. Silakan masuk untuk melihat data Muhafadhoh.", "error");
+          loginLink.hidden = false;
+          return;
+        }
+
+        const { data: authData, error: authError } = await supabaseClient.auth.getUser();
+        if (authError) throw authError;
+        if (!authData.user) {
+          setStatus("Sesi login tidak valid. Silakan masuk kembali untuk melihat data Muhafadhoh.", "error");
+          loginLink.hidden = false;
+          return;
+        }
+
+        const { data: roleData, error: roleError } = await supabaseClient
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", authData.user.id)
+          .maybeSingle();
+        if (roleError) throw roleError;
+        isAdmin = roleData?.role === "admin";
+        adminToolbar.hidden = !isAdmin;
+
+        if (isAdmin) students = await fetchAllStudents();
+        await loadRecords();
+        setStatus("");
+      } catch (error) {
+        console.error("Gagal memuat data Muhafadhoh:", error);
+        setStatus(`Gagal memuat data Muhafadhoh: ${error.message || error}`, "error");
+      }
+    }
+
+    function normalizeExcelHeader(value) {
+      return String(value ?? "").trim().toLowerCase().replace(/[._-]/g, " ").replace(/\s+/g, " ");
+    }
+
+    function makeRecordKey(record) {
+      return JSON.stringify([String(record.stambuk), String(record.tahun_ajaran), Number(record.semester)]);
+    }
+
+    function downloadExcelTemplate() {
+      if (!isAdmin) throw new Error("Hanya admin yang dapat mengunduh template.");
+      if (!window.XLSX) throw new Error("Library Excel gagal dimuat.");
+
+      const workbook = window.XLSX.utils.book_new();
+      const templateSheet = window.XLSX.utils.aoa_to_sheet([
+        ["Stambuk", "No. Tamrin", "Tahun Ajaran", "Semester", "Kategori", "Keterangan"]
+      ]);
+      templateSheet["!cols"] = [
+        { wch: 16 },
+        { wch: 16 },
+        { wch: 18 },
+        { wch: 12 },
+        { wch: 16 },
+        { wch: 30 }
+      ];
+      templateSheet["!autofilter"] = { ref: "A1:F1" };
+      window.XLSX.utils.book_append_sheet(workbook, templateSheet, "Muhafadhoh");
+
+      const guideSheet = window.XLSX.utils.aoa_to_sheet([
+        ["Petunjuk Pengisian Template Muhafadhoh"],
+        ["Kolom", "Ketentuan"],
+        ["Stambuk", "Wajib diisi dan harus sesuai data siswa."],
+        ["No. Tamrin", "Opsional."],
+        ["Tahun Ajaran", "Wajib diisi, contoh: 2026/2027."],
+        ["Semester", "Wajib diisi dengan angka 1 atau 2."],
+        ["Kategori", "Wajib diisi: Rodi', Mutawassit, Jayyid, atau Ghoib."],
+        ["Keterangan", "Opsional."],
+        ["Duplikat", "Data dengan stambuk, tahun ajaran, dan semester yang sama akan dilewati, tidak menimpa data lama."]
+      ]);
+      guideSheet["!cols"] = [{ wch: 22 }, { wch: 100 }];
+      window.XLSX.utils.book_append_sheet(workbook, guideSheet, "Petunjuk");
+      window.XLSX.writeFile(workbook, "Template_Muhafadhoh.xlsx");
+    }
+
+    async function fetchExistingRecordKeys(candidates) {
+      const groups = new Map();
+      candidates.forEach((record) => {
+        const groupKey = JSON.stringify([record.tahun_ajaran, record.semester]);
+        if (!groups.has(groupKey)) {
+          groups.set(groupKey, { tahunAjaran: record.tahun_ajaran, semester: record.semester, stambuks: new Set() });
+        }
+        groups.get(groupKey).stambuks.add(record.stambuk);
+      });
+
+      const existingKeys = new Set();
+      for (const group of groups.values()) {
+        const stambuks = [...group.stambuks];
+        for (let offset = 0; offset < stambuks.length; offset += 200) {
+          const batch = stambuks.slice(offset, offset + 200);
+          const { data, error } = await supabaseClient
+            .from(TABLE_NAME)
+            .select("stambuk, tahun_ajaran, semester")
+            .eq("tahun_ajaran", group.tahunAjaran)
+            .eq("semester", group.semester)
+            .in("stambuk", batch);
+          if (error) throw error;
+          (data || []).forEach((record) => existingKeys.add(makeRecordKey(record)));
+        }
+      }
+      return existingKeys;
+    }
+
+    async function importExcelFile(file) {
+      if (!isAdmin) throw new Error("Hanya admin yang dapat mengimpor data.");
+      if (!window.XLSX) throw new Error("Library Excel gagal dimuat.");
+
+      setStatus(`Membaca ${file.name}...`);
+      const workbook = window.XLSX.read(await file.arrayBuffer(), { type: "array" });
+      if (!workbook.SheetNames.length) throw new Error("File Excel tidak memiliki sheet.");
+
+      const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = window.XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "", raw: false, blankrows: false });
+      if (rows.length < 2) throw new Error("File Excel belum berisi baris data.");
+
+      const headers = rows[0].map(normalizeExcelHeader);
+      const requiredColumns = ["stambuk", "tahun ajaran", "semester", "kategori"];
+      const missingColumns = requiredColumns.filter((column) => !headers.includes(column));
+      if (missingColumns.length) {
+        throw new Error(`Kolom wajib tidak ditemukan: ${missingColumns.join(", ")}. Gunakan template Muhafadhoh.`);
+      }
+
+      const columnIndex = (name, aliases = []) => headers.findIndex((header) => [name, ...aliases].includes(header));
+      const columns = {
+        stambuk: columnIndex("stambuk"),
+        noTamrin: columnIndex("no tamrin", ["nomor tamrin"]),
+        tahunAjaran: columnIndex("tahun ajaran"),
+        semester: columnIndex("semester"),
+        kategori: columnIndex("kategori"),
+        keterangan: columnIndex("keterangan", ["ket"])
+      };
+      const categoryMap = new Map([
+        ["rodi'", "Rodi'"],
+        ["mutawassit", "Mutawassit"],
+        ["jayyid", "Jayyid"],
+        ["ghoib", "Ghoib"]
+      ]);
+      const availableStambuks = new Set(students.map((student) => String(student.Stambuk ?? "").trim()));
+      const candidates = [];
+      const seenKeys = new Set();
+      const validationErrors = [];
+      let duplicateCount = 0;
+
+      rows.slice(1).forEach((row, rowIndex) => {
+        if (row.every((value) => String(value ?? "").trim() === "")) return;
+        const excelRow = rowIndex + 2;
+        const stambuk = String(row[columns.stambuk] ?? "").trim();
+        const tahunAjaran = String(row[columns.tahunAjaran] ?? "").trim();
+        const semesterValue = String(row[columns.semester] ?? "").trim();
+        const semester = semesterValue === "1" || semesterValue === "2" ? Number(semesterValue) : null;
+        const kategori = categoryMap.get(String(row[columns.kategori] ?? "").trim().toLowerCase());
+        const errors = [];
+
+        if (!stambuk) errors.push("Stambuk wajib diisi");
+        else if (!availableStambuks.has(stambuk)) errors.push(`Stambuk ${stambuk} tidak ditemukan`);
+        if (!tahunAjaran) errors.push("Tahun Ajaran wajib diisi");
+        if (semester === null) errors.push("Semester harus 1 atau 2");
+        if (!kategori) errors.push("Kategori tidak valid");
+
+        if (errors.length) {
+          validationErrors.push(`Baris ${excelRow}: ${errors.join(", ")}`);
+          return;
+        }
+
+        const record = {
+          stambuk,
+          no_tamrin: columns.noTamrin >= 0 ? String(row[columns.noTamrin] ?? "").trim() || null : null,
+          tahun_ajaran: tahunAjaran,
+          semester,
+          kategori,
+          keterangan: columns.keterangan >= 0 ? String(row[columns.keterangan] ?? "").trim() || null : null
+        };
+        const key = makeRecordKey(record);
+        if (seenKeys.has(key)) {
+          duplicateCount++;
+          return;
+        }
+        seenKeys.add(key);
+        candidates.push(record);
+      });
+
+      if (validationErrors.length) {
+        const firstErrors = validationErrors.slice(0, 8).join("; ");
+        const remainingCount = validationErrors.length - 8;
+        throw new Error(`Perbaiki data Excel terlebih dahulu: ${firstErrors}${remainingCount > 0 ? `; dan ${remainingCount} baris lainnya` : ""}.`);
+      }
+      if (!candidates.length) throw new Error("Tidak ada baris data yang valid untuk diimpor.");
+
+      const existingKeys = await fetchExistingRecordKeys(candidates);
+      const newRecords = candidates.filter((record) => {
+        if (existingKeys.has(makeRecordKey(record))) {
+          duplicateCount++;
+          return false;
+        }
+        return true;
+      });
+      if (!newRecords.length) {
+        setStatus(`Tidak ada data baru. ${duplicateCount} baris duplikat dilewati.`, "success");
+        return;
+      }
+
+      let importedCount = 0;
+      try {
+        for (let offset = 0; offset < newRecords.length; offset += 250) {
+          const batch = newRecords.slice(offset, offset + 250);
+          const { error } = await supabaseClient.from(TABLE_NAME).insert(batch);
+          if (error) throw error;
+          importedCount += batch.length;
+        }
+      } catch (error) {
+        console.error("Impor berhenti saat menyimpan data:", error);
+        try {
+          await loadRecords();
+        } catch (refreshError) {
+          console.error("Gagal memuat ulang daftar setelah impor parsial:", refreshError);
+          setStatus(`Impor berhenti setelah ${importedCount} data tersimpan; daftar juga gagal dimuat ulang: ${refreshError.message || refreshError}`, "error");
+          return;
+        }
+        setStatus(`Impor berhenti setelah ${importedCount} data tersimpan: ${error.message || error}`, "error");
+        return;
+      }
+
+      try {
+        await loadRecords();
+      } catch (error) {
+        console.error("Impor selesai, tetapi daftar gagal dimuat ulang:", error);
+        setStatus(`Impor menyimpan ${importedCount} data, tetapi daftar gagal dimuat ulang: ${error.message || error}`, "error");
+        return;
+      }
+      setStatus(`Impor selesai: ${importedCount} data ditambahkan, ${duplicateCount} duplikat dilewati.`, "success");
+    }
+
+    document.getElementById("downloadTemplateButton").addEventListener("click", () => {
+      try {
+        downloadExcelTemplate();
+      } catch (error) {
+        console.error("Gagal mengunduh template Muhafadhoh:", error);
+        setStatus(`Gagal mengunduh template: ${error.message || error}`, "error");
+      }
+    });
+    document.getElementById("excelImportFile").addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        await importExcelFile(file);
+      } catch (error) {
+        console.error("Gagal mengimpor Excel Muhafadhoh:", error);
+        setStatus(`Gagal mengimpor Excel: ${error.message || error}`, "error");
+      } finally {
+        event.target.value = "";
+      }
+    });
+
+    document.getElementById("addRecordButton").addEventListener("click", () => openEditor());
+    categoryAll.addEventListener("change", () => {
+      categoryFilterCheckboxes.forEach((checkbox) => {
+        checkbox.checked = categoryAll.checked;
+      });
+      syncCategorySelection();
+      renderRecords();
+    });
+    categoryFilterCheckboxes.forEach((checkbox) => {
+      checkbox.addEventListener("change", () => {
+        syncCategorySelection();
+        renderRecords();
+      });
+    });
+    document.getElementById("cancelEditButton").addEventListener("click", () => {
+      editorCard.hidden = true;
+      recordForm.reset();
+      studentSuggestions.hidden = true;
+      studentSearch.setAttribute("aria-expanded", "false");
+    });
+    studentSearch.addEventListener("input", () => {
+      recordStudent.value = "";
+      renderStudentSuggestions(studentSearch.value);
+    });
+    studentSuggestions.addEventListener("click", (event) => {
+      const option = event.target.closest("button[data-stambuk]");
+      if (!option) return;
+      const student = students.find((item) => String(item.Stambuk) === option.dataset.stambuk);
+      if (!student) {
+        setStatus("Siswa yang dipilih tidak ditemukan. Coba cari kembali.", "error");
+        return;
+      }
+      const stambuk = String(student.Stambuk);
+      const name = student.Nama_Lengkap || stambuk;
+      recordStudent.value = stambuk;
+      studentSearch.value = `${name} - ${stambuk}`;
+      studentSuggestions.hidden = true;
+      studentSearch.setAttribute("aria-expanded", "false");
+      studentSearch.focus();
+    });
+
+    recordForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!isAdmin) {
+        setStatus("Hanya admin yang dapat mengelola data.", "error");
+        return;
+      }
+      if (!recordStudent.value) {
+        setStatus("Pilih siswa dari hasil pencarian nama atau stambuk.", "error");
+        studentSearch.focus();
+        return;
+      }
+
+      const payload = {
+        stambuk: recordStudent.value,
+        no_tamrin: document.getElementById("recordNoTamrin").value.trim() || null,
+        tahun_ajaran: document.getElementById("recordYear").value.trim(),
+        semester: Number(document.getElementById("recordSemester").value),
+        kategori: document.getElementById("recordCategory").value,
+        keterangan: document.getElementById("recordNote").value.trim() || null
+      };
+      const currentId = recordId.value;
+
+      try {
+        const result = currentId
+          ? await supabaseClient.from(TABLE_NAME).update(payload).eq("id", currentId)
+          : await supabaseClient.from(TABLE_NAME).insert(payload);
+        if (result.error) throw result.error;
+      } catch (error) {
+        console.error("Gagal menyimpan data Muhafadhoh:", error);
+        setStatus(`Gagal menyimpan data: ${error.message || error}`, "error");
+        return;
+      }
+
+      editorCard.hidden = true;
+      recordForm.reset();
+      try {
+        await loadRecords();
+        setStatus(currentId ? "Data berhasil diperbarui." : "Data berhasil ditambahkan.", "success");
+      } catch (error) {
+        console.error("Data tersimpan, tetapi daftar gagal dimuat ulang:", error);
+        setStatus(`Data tersimpan, tetapi daftar gagal dimuat ulang: ${error.message || error}`, "error");
+      }
+    });
+
+    dataRows.addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-action]");
+      if (!button || !isAdmin) return;
+      const record = records.find((item) => String(item.id) === button.dataset.id);
+      if (!record) {
+        setStatus("Data yang dipilih tidak ditemukan. Muat ulang halaman.", "error");
+        return;
+      }
+      if (button.dataset.action === "edit") {
+        openEditor(record);
+        return;
+      }
+      if (button.dataset.action !== "delete" || !window.confirm(`Hapus data Muhafadhoh ${studentNames.get(String(record.stambuk)) || record.stambuk}?`)) return;
+
+      try {
+        const { error } = await supabaseClient.from(TABLE_NAME).delete().eq("id", record.id);
+        if (error) throw error;
+      } catch (error) {
+        console.error("Gagal menghapus data Muhafadhoh:", error);
+        setStatus(`Gagal menghapus data: ${error.message || error}`, "error");
+        return;
+      }
+
+      try {
+        await loadRecords();
+        setStatus("Data berhasil dihapus.", "success");
+      } catch (error) {
+        console.error("Data dihapus, tetapi daftar gagal dimuat ulang:", error);
+        setStatus(`Data dihapus, tetapi daftar gagal dimuat ulang: ${error.message || error}`, "error");
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", initializePage, { once: true });
+  </script>
+</body>
+</html>

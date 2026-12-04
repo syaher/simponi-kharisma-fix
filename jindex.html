@@ -56,6 +56,114 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <style>
+    #kharismaAiLauncher {
+      position: fixed; right: 22px; bottom: 22px; z-index: 12000;
+      display: inline-flex; align-items: center; gap: 9px; padding: 13px 18px;
+      border: 0; border-radius: 999px; color: #fff; background: linear-gradient(135deg, #2563eb, #6d4aff);
+      box-shadow: 0 12px 30px rgba(37, 99, 235, .32); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    #kharismaAiLauncher:hover { transform: translateY(-2px); }
+    #kharismaAiLauncher.is-hidden { display: none; }
+    .kharisma-ai-icon { display: inline-block; transform-origin: center; animation: kharisma-ai-icon-sparkle 2.8s ease-in-out infinite; }
+    @keyframes kharisma-ai-icon-sparkle {
+      0%, 74%, 100% { transform: rotate(0) scale(1); filter: drop-shadow(0 0 0 transparent); }
+      82% { transform: rotate(-14deg) scale(1.2); filter: drop-shadow(0 0 6px rgba(255,255,255,.9)); }
+      89% { transform: rotate(9deg) scale(1.08); filter: drop-shadow(0 0 3px rgba(255,255,255,.7)); }
+    }
+    #kharismaAiPanel {
+      position: fixed; right: 22px; bottom: 84px; z-index: 12001; display: flex;
+      width: min(390px, calc(100vw - 28px)); height: min(570px, calc(100dvh - 112px));
+      overflow: hidden; flex-direction: column; border: 1px solid #dbe5f1; border-radius: 20px;
+      background: #fff; box-shadow: 0 22px 65px rgba(15, 23, 42, .24); color: #172033;
+      visibility: hidden; pointer-events: none; clip-path: inset(100% 0 0 0); transform: translateY(10px);
+      transition: clip-path 600ms cubic-bezier(.22, .61, .36, 1), transform 600ms ease, visibility 0s linear 600ms;
+    }
+    #kharismaAiPanel.is-open {
+      visibility: visible; pointer-events: auto; clip-path: inset(0); transform: translateY(0);
+      transition: clip-path 600ms cubic-bezier(.22, .61, .36, 1), transform 600ms ease, visibility 0s;
+    }
+    .kharisma-ai-head { display: flex; justify-content: space-between; align-items: center; padding: 15px 17px; color: #fff; background: linear-gradient(120deg, #1d4ed8, #6941c6); }
+    .kharisma-ai-title { font-size: 15px; font-weight: 700; }
+    .kharisma-ai-subtitle { margin-top: 2px; color: #dbeafe; font-size: 11px; }
+    .kharisma-ai-head-actions { display: flex; align-items: center; gap: 7px; }
+    .kharisma-ai-clear { padding: 7px 9px; border: 1px solid #ffffff66; border-radius: 9px; color: #fff; background: #ffffff18; font: inherit; font-size: 11px; cursor: pointer; }
+    .kharisma-ai-clear:hover:not(:disabled) { background: #ffffff30; }
+    .kharisma-ai-clear:disabled { opacity: .5; cursor: wait; }
+    .kharisma-ai-close { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; color: #fff; background: #ffffff22; line-height: 0; cursor: pointer; }
+    .kharisma-ai-close svg { display: block; width: 16px; height: 16px; }
+    #kharismaAiMessages { display: flex; flex: 1; flex-direction: column; gap: 10px; overflow-y: auto; padding: 16px; background: #f7f9fd; }
+    .kharisma-ai-message { max-width: 88%; padding: 10px 12px; border-radius: 14px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .kharisma-ai-message.assistant { position: relative; align-self: flex-start; border: 1px solid #e4e9f2; border-bottom-left-radius: 4px; background: #fff; }
+    .kharisma-ai-play { position: absolute; right: -30px; bottom: 4px; display: grid; place-items: center; width: 24px; height: 24px; padding: 4px; border: 1px solid #dbe5f1; border-radius: 50%; color: #315bdc; background: #f7f9fd; cursor: pointer; }
+    .kharisma-ai-play svg { display: block; width: 14px; height: 14px; }
+    .kharisma-ai-play:hover:not(:disabled) { background: #eaf0ff; }
+    .kharisma-ai-play:disabled { opacity: .6; cursor: wait; }
+    .kharisma-ai-spinner { width: 14px; height: 14px; border: 2px solid #c7d2fe; border-top-color: #315bdc; border-radius: 50%; animation: kharisma-ai-spin .7s linear infinite; }
+    @keyframes kharisma-ai-spin { to { transform: rotate(360deg); } }
+    .kharisma-ai-voice-status { display: block; margin-top: 5px; color: #64748b; font-size: 10px; }
+    .kharisma-ai-message.user { align-self: flex-end; border-bottom-right-radius: 4px; color: #fff; background: #315bdc; }
+    .kharisma-ai-message.pending { color: #64748b; font-style: italic; }
+    .kharisma-ai-scope { padding: 8px 14px 0; color: #64748b; font-size: 10px; }
+    .kharisma-ai-compose { display: flex; align-items: flex-end; gap: 8px; padding: 11px; border-top: 1px solid #e8edf5; }
+    #kharismaAiInput { flex: 1; min-height: 42px; max-height: 100px; resize: vertical; padding: 10px 11px; border: 1px solid #d8e0ec; border-radius: 12px; outline: 0; font: inherit; font-size: 13px; }
+    #kharismaAiInput:focus { border-color: #5378ea; box-shadow: 0 0 0 3px #5378ea22; }
+    .kharisma-ai-action { display: flex; flex: 0 0 42px; align-items: center; justify-content: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 13px; color: #fff; background: linear-gradient(135deg, #2563eb, #5b45d6); line-height: 0; cursor: pointer; }
+    .kharisma-ai-action svg { display: block; flex: 0 0 20px; width: 20px; height: 20px; margin: auto; pointer-events: none; }
+    .kharisma-ai-action:hover:not(:disabled) { transform: translateY(-1px); filter: saturate(1.12); box-shadow: 0 6px 14px rgba(67, 83, 220, .24); }
+    .kharisma-ai-action:disabled { opacity: .5; cursor: wait; }
+    #kharismaAiMic { color: #fff; background: linear-gradient(135deg, #5965e8, #8b5cf6); box-shadow: 0 4px 10px rgba(105, 78, 220, .2); }
+    #kharismaAiSend { background: linear-gradient(135deg, #2563eb, #4f46e5); }
+    #kharismaAiMic[hidden] { display: none; }
+    #kharismaAiMic.is-listening { color: #fff; background: linear-gradient(135deg, #ef4444, #be123c); box-shadow: 0 0 0 4px rgba(220, 53, 69, .18); }
+    #kharismaAiClearDialog {
+      position: relative;
+      width: min(420px, calc(100vw - 32px)); max-width: none; margin: auto; padding: 0; overflow: hidden;
+      border: 1px solid #e2e8f0; border-radius: 22px; color: #172033; background: #fff;
+      box-shadow: 0 28px 90px rgba(15, 23, 42, .3);
+    }
+    #kharismaAiClearDialog[open] { animation: kharisma-ai-dialog-in 180ms cubic-bezier(.2, .8, .2, 1) both; }
+    #kharismaAiClearDialog::backdrop { background: rgba(15, 23, 42, .48); backdrop-filter: blur(5px); }
+    .kharisma-ai-clear-dialog-body { padding: 25px 25px 20px; }
+    .kharisma-ai-clear-dialog-icon {
+      display: grid; width: 48px; height: 48px; place-items: center; margin-bottom: 17px;
+      border-radius: 16px; color: #dc2626; background: #fef2f2;
+    }
+    .kharisma-ai-clear-dialog-icon svg { width: 23px; height: 23px; }
+    .kharisma-ai-clear-dialog-title { margin: 0; color: #172033; font-size: 19px; font-weight: 750; letter-spacing: -.02em; }
+    .kharisma-ai-clear-dialog-text { margin: 9px 0 0; color: #64748b; font-size: 13px; line-height: 1.6; }
+    .kharisma-ai-clear-dialog-actions {
+      display: flex; justify-content: flex-end; gap: 9px; padding: 15px 20px;
+      border-top: 1px solid #eef2f7; background: #f8fafc;
+    }
+    .kharisma-ai-clear-dialog-button {
+      min-height: 40px; padding: 0 15px; border: 1px solid transparent; border-radius: 11px;
+      font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .16s ease, transform .16s ease;
+    }
+    .kharisma-ai-clear-dialog-button:hover { transform: translateY(-1px); }
+    .kharisma-ai-clear-dialog-cancel { border-color: #dbe3ee; color: #334155; background: #fff; }
+    .kharisma-ai-clear-dialog-cancel:hover { background: #f1f5f9; }
+    .kharisma-ai-clear-dialog-confirm { color: #fff; background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 5px 12px rgba(220, 38, 38, .2); }
+    .kharisma-ai-clear-dialog-confirm:hover { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+    @keyframes kharisma-ai-dialog-in { from { opacity: 0; transform: translateY(9px) scale(.975); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @media (max-width: 480px) {
+      #kharismaAiLauncher { right: 14px; bottom: 14px; }
+      #kharismaAiPanel { right: 10px; bottom: 74px; width: calc(100vw - 20px); height: min(600px, calc(100dvh - 92px)); }
+    }
+    @media (max-width: 360px) {
+      .kharisma-ai-head { padding: 12px; }
+      .kharisma-ai-title { font-size: 13px; }
+      .kharisma-ai-subtitle { font-size: 10px; }
+      .kharisma-ai-head-actions { gap: 5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #kharismaAiPanel { transition: none; }
+      .kharisma-ai-icon { animation: none; }
+      .kharisma-ai-clear { padding: 6px; font-size: 10px; }
+      #kharismaAiClearDialog[open] { animation: none; }
+      .kharisma-ai-clear-dialog-button { transition: none; }
+    }
+  </style>
 </head>
 
   
@@ -251,6 +359,7 @@
     }
 
     .grid-item {
+      text-decoration: none;
       border-radius: 20px;
       padding: 22px 14px 18px;
       text-align: center;
@@ -451,6 +560,11 @@
 		  --item-color-1: #1565c0;
 		  --item-color-2: #2196f3;
 		}
+
+    .grid-item[data-module="muhafadhoh"] {
+      --item-color-1: #5b21b6;
+      --item-color-2: #8b5cf6;
+    }
 		
 	.grid-item[data-module="sinkron"] {
 		  --item-color-1: #822144;
@@ -5551,10 +5665,10 @@ and (max-width:1024px){
     <span>Pondok Induk</span>
   </div>
 
-  <div class="grid-item" data-module="pendaftaran" onclick="window.location.href='pendaftaran.html'">
+  <a class="grid-item" data-module="pendaftaran" href="pendaftaran.html">
     <i class="material-icons">add_to_queue</i>
     <span>Pendaftaran</span>
-  </div>
+  </a>
 
   <div class="grid-item" data-module="info">
     <i class="material-icons">info</i>
@@ -5579,15 +5693,20 @@ and (max-width:1024px){
     <span>Nilai</span>
   </div>
 
-  <div class="grid-item" data-module="ubkubq" onclick="window.location.href='ubk-ubq.html'">
+  <a class="grid-item" data-module="ubkubq" href="ubk-ubq.html">
     <i class="material-icons">account_box</i>
     <span>UBK & UBQ</span>
-  </div>
+  </a>
 
-  <div class="grid-item" data-module="harian" onclick="window.location.href='nadhom.html'">
+  <a class="grid-item" data-module="muhafadhoh" href="muhafadhoh.html">
+    <i class="material-icons">menu_book</i>
+    <span>Muhafadhoh</span>
+  </a>
+
+  <a class="grid-item" data-module="harian" href="nadhom.html">
     <i class="material-icons">list_alt</i>
     <span>Harian</span>
-  </div>
+  </a>
 
   <!-- ===== KOORDINATOR UNIT ===== -->
 <div style="grid-column: 1/-1; margin-top: 15px;">
@@ -6388,9 +6507,14 @@ and (max-width:1024px){
   <!-- TAB: GRAFIK -->
   <div id="nilai-tab-grafik" class="nilai-tab-content">
     <div class="nilai-graph-tabs">
-      <button class="nilai-graph-tab active" data-graph="kelas">Top Kelas</button>
-      <button class="nilai-graph-tab" data-graph="unit">Top Unit Ndalem</button>
-      <button class="nilai-graph-tab" data-graph="individu">Top Nama</button>
+      <button class="nilai-graph-tab active" data-graph="kelas">Ranking Kelas</button>
+      <button class="nilai-graph-tab" data-graph="unit">Ranking Unit Ndalem</button>
+      <button class="nilai-graph-tab" data-graph="individu">Ranking Nama</button>
+    </div>
+    <div class="admin-tools" style="margin:0 0 12px;">
+      <button id="btnNilaiDownloadSemuaGrafik" class="admin-only modern-tool-btn btn-outline" type="button" onclick="downloadAllNilaiChartsPDF(this)">
+        📊 Download PDF Semua Grafik
+      </button>
     </div>
 
     <!-- Tambahan filter grafik -->
@@ -6560,7 +6684,7 @@ and (max-width:1024px){
           type="text" 
           id="searchPondok" 
           class="modern-input"
-          placeholder="Cari Nama / Himpunan / Asal daerah..."
+          placeholder="Cari Stambuk / Nama / Himpunan / Asal daerah..."
           autocomplete="off"
         >
       </div>
@@ -6993,6 +7117,46 @@ and (max-width:1024px){
   </div>
 </div>
 
+  <section id="kharismaAiPanel" aria-label="Kharisma AI" aria-hidden="true">
+    <header class="kharisma-ai-head">
+      <div><div class="kharisma-ai-title"><span class="kharisma-ai-icon" aria-hidden="true">✨</span> Kharisma AI</div><div class="kharisma-ai-subtitle">Asisten internal Simponi Kharisma</div></div>
+      <div class="kharisma-ai-head-actions">
+        <button id="kharismaAiClear" class="kharisma-ai-clear" type="button" title="Bersihkan percakapan">Bersihkan chat</button>
+        <button id="kharismaAiClose" class="kharisma-ai-close" type="button" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"/></svg>
+        </button>
+      </div>
+    </header>
+    <div id="kharismaAiMessages" role="log" aria-live="polite"></div>
+    <div class="kharisma-ai-scope">Masukkan sandi KHARISMA AI di awal chat; pertanyaan selanjutnya cukup diketik seperti biasa. Sesi berlaku 4 jam.</div>
+    <form id="kharismaAiForm" class="kharisma-ai-compose">
+      <textarea id="kharismaAiInput" rows="1" maxlength="1000" placeholder="KHARISMA AI, lalu pertanyaan pertama…" aria-label="Sandi KHARISMA AI dan pertanyaan"></textarea>
+      <button id="kharismaAiMic" class="kharisma-ai-action" type="button" aria-label="Tanya dengan suara" title="Tanya dengan suara" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z" fill="currentColor"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3m-4 0h8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>
+      </button>
+      <button id="kharismaAiSend" class="kharisma-ai-action" type="submit" aria-label="Kirim">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+      </button>
+    </form>
+  </section>
+  <button id="kharismaAiLauncher" type="button" aria-controls="kharismaAiPanel" aria-expanded="false"><span class="kharisma-ai-icon" aria-hidden="true">✨</span> Tanya Kharisma AI</button>
+  <dialog id="kharismaAiClearDialog" aria-labelledby="kharismaAiClearDialogTitle" aria-describedby="kharismaAiClearDialogDescription">
+    <div class="kharisma-ai-clear-dialog-body">
+      <div class="kharisma-ai-clear-dialog-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+          <path d="M4 7h16M10 11v6m4-6v6M5 7l1 13h12l1-13M9 7V4h6v3"/>
+        </svg>
+      </div>
+      <h2 id="kharismaAiClearDialogTitle" class="kharisma-ai-clear-dialog-title">Hapus percakapan?</h2>
+      <p id="kharismaAiClearDialogDescription" class="kharisma-ai-clear-dialog-text">
+        Semua pesan di chat ini akan dihapus. Cache suara yang tersimpan tetap aman.
+      </p>
+    </div>
+    <div class="kharisma-ai-clear-dialog-actions">
+      <button id="kharismaAiClearCancel" class="kharisma-ai-clear-dialog-button kharisma-ai-clear-dialog-cancel" type="button">Batal</button>
+      <button id="kharismaAiClearConfirm" class="kharisma-ai-clear-dialog-button kharisma-ai-clear-dialog-confirm" type="button">Ya, hapus chat</button>
+    </div>
+  </dialog>
 </body>
   <script>
    
@@ -7197,6 +7361,8 @@ function sortByBulanHijriah(items) {
             ripple.remove();
           }, 600);
           
+          if (this.hasAttribute('href')) return;
+
           // Buka modul
           const module = item.dataset.module;
           showModule(module);
@@ -13098,6 +13264,13 @@ async function deleteInfo(id) {
       showLoading(true);
       
       try {
+        if (typeof window.clearKharismaAiSpeechCache === 'function') {
+          try {
+            await window.clearKharismaAiSpeechCache();
+          } catch (cacheError) {
+            console.error('Cache suara Kharisma AI gagal dibersihkan:', cacheError);
+          }
+        }
         const { error } = await supabaseClient.auth.signOut();
         if (error) {
           console.error('Error logging out:', error);
@@ -13114,7 +13287,12 @@ async function deleteInfo(id) {
     // Listener untuk perubahan auth state
     supabaseClient.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT' || !session) {
-        window.location.href = 'index.html';
+        const clearSpeechCache = window.clearKharismaAiSpeechCache;
+        Promise.resolve(typeof clearSpeechCache === 'function' ? clearSpeechCache() : undefined)
+          .catch(error => console.error('Cache suara Kharisma AI gagal dibersihkan:', error))
+          .finally(() => {
+            window.location.href = 'index.html';
+          });
       }
     });
 	
@@ -13208,9 +13386,9 @@ async function buildNilaiExportContent(ext = "html") {
     const activeGraphTab = document.querySelector(".nilai-graph-tab.active");
     if (activeGraphTab) {
       const label = activeGraphTab.textContent.trim();
-      if (/kelas/i.test(label)) jenisGrafik = "Top Kelas";
-      else if (/unit/i.test(label)) jenisGrafik = "Top Unit Ndalem";
-      else if (/nama/i.test(label)) jenisGrafik = "Top Nama";
+      if (/kelas/i.test(label)) jenisGrafik = "Ranking Kelas";
+      else if (/unit/i.test(label)) jenisGrafik = "Ranking Unit Ndalem";
+      else if (/nama/i.test(label)) jenisGrafik = "Ranking Nama";
       else jenisGrafik = label;
     }
   } else {
@@ -13587,6 +13765,151 @@ async function unduhGrafikNilaiVektor(hasil) {
 
   pdf.save(hasil.filename);
   showToast("PDF grafik berhasil diunduh.");
+}
+
+async function downloadAllNilaiChartsPDF(button) {
+  if (localStorage.getItem("userRole") !== "admin") {
+    showToast("Unduh semua grafik hanya tersedia untuk admin.", "error");
+    return;
+  }
+  if (!window.jspdf?.jsPDF) {
+    showToast("Fitur PDF belum siap. Muat ulang halaman lalu coba lagi.", "error");
+    return;
+  }
+
+  const activeMode = document.querySelector(".nilai-graph-tab.active")?.dataset.graph || "kelas";
+  const sem = document.getElementById("nilaiGraphSemester")?.value || "semua";
+  const tahun = document.getElementById("nilaiGraphTahun")?.value || "semua";
+  const urutan = document.getElementById("nilaiGraphSortTop")?.checked &&
+    !document.getElementById("nilaiGraphSortBottom")?.checked ? "top" : "bottom";
+  const controls = Array.from(document.querySelectorAll(
+    "#nilai-tab-grafik select, #nilai-tab-grafik input, #nilai-tab-grafik .nilai-graph-tab, .nilai-tabs .nilai-tab"
+  ));
+  const disabledState = controls.map(control => control.disabled);
+  const originalButtonHtml = button?.innerHTML;
+  const grafik = [
+    { mode: "kelas", title: "Ranking Kelas" },
+    { mode: "unit", title: "Ranking Unit Ndalem" },
+    { mode: "individu", title: "Ranking Nama" }
+  ];
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Menyiapkan PDF...";
+  }
+  controls.forEach(control => { control.disabled = true; });
+
+  try {
+    const dataGrafik = [];
+    for (const item of grafik) {
+      await renderNilaiChart(item.mode);
+      const chart = nilaiChartInstance;
+      const labels = chart?.data?.labels || [];
+      const dataset = chart?.data?.datasets?.[0];
+      const values = (dataset?.data || []).map(Number);
+      if (!chart || !labels.length || values.length !== labels.length ||
+          values.some(value => !Number.isFinite(value))) {
+        throw new Error(`Grafik ${item.title} gagal dimuat.`);
+      }
+      dataGrafik.push({
+        title: item.title,
+        labels: labels.map(label => Array.isArray(label) ? label.map(String) : String(label)),
+        values,
+        datasetLabel: dataset.label || "Rata-rata Nilai"
+      });
+    }
+
+    const pdf = new window.jspdf.jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4",
+      compress: true
+    });
+    const logo = await _getLogoBase64();
+    const margin = 10;
+    const lebarKonten = 210 - margin * 2;
+    const kopBawah = 40;
+    const semText = sem === "semua" ? "Semua Semester" : `Semester ${sem}`;
+    const tahunText = tahun === "semua" ? "Semua Tahun Ajaran" : `Tahun Ajaran ${tahun}`;
+    const urutanText = urutan === "top" ? "Rata-rata Teratas" : "Rata-rata Terendah";
+    const info = `${semText} | ${tahunText} | ${urutanText}`;
+
+    dataGrafik.forEach((item, index) => {
+      if (index > 0) pdf.addPage();
+      if (logo) {
+        const formatLogo = logo.includes("image/jpeg") ? "JPEG" : "PNG";
+        try {
+          pdf.addImage(logo, formatLogo, margin, 6, 16, 16);
+        } catch (error) {
+          console.warn("Logo tidak dapat ditambahkan ke PDF grafik:", error);
+        }
+      }
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(13);
+      pdf.setTextColor(0, 51, 102);
+      pdf.text("KHUDAMA' KHARISMA", 105, 11, { align: "center" });
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(40);
+      pdf.text("Pondok Pesantren Lirboyo Kota Kediri Jawa Timur", 105, 16.5, { align: "center" });
+      pdf.setFontSize(8);
+      pdf.setTextColor(80);
+      pdf.text("Sekretariat: Kantor KHARISMA Gedung Nafis Lt. 02 Lirboyo Kota Kediri", 105, 21, { align: "center" });
+      pdf.setDrawColor(0);
+      pdf.line(margin, kopBawah - 13, 210 - margin, kopBawah - 13);
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(11);
+      pdf.setTextColor(20);
+      pdf.text(`GRAFIK NILAI - ${item.title.toUpperCase()}`, 105, kopBawah - 7, { align: "center" });
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(8.5);
+      pdf.setTextColor(70);
+      pdf.text(potongTeksPDF(pdf, `${info} | ${item.datasetLabel}`, lebarKonten), 105, kopBawah - 1.5, { align: "center" });
+
+      const tertinggi = Math.max(0, ...item.values);
+      const skalaMax = tertinggi <= 10 ? 10 : Math.ceil(tertinggi / 10) * 10;
+      const hasilGrafik = gambarGrafikBarVektor(pdf, {
+        x: margin,
+        y: kopBawah + 4,
+        yLanjut: 20,
+        batasBawah: 278,
+        w: lebarKonten,
+        labels: item.labels,
+        values: item.values,
+        skalaMax,
+        stepGrid: skalaMax / 5
+      });
+
+      pdf.setFontSize(7.5);
+      pdf.setTextColor(120);
+      pdf.text(
+        `Admin – Simponi Kharisma – ${new Date().toLocaleDateString("id-ID")}`,
+        210 - margin,
+        hasilGrafik.bawah + 6,
+        { align: "right" }
+      );
+    });
+
+    const filename = getExportFileName("Nilai_Grafik_Semua", "pdf", {
+      jenis: urutan === "top" ? "Teratas" : "Terendah",
+      tahun: tahun.replace(/[\\/]/g, "-"),
+      semester: sem
+    });
+    pdf.save(filename);
+    showToast("PDF semua grafik berhasil diunduh.");
+  } catch (error) {
+    console.error("Gagal mengunduh semua grafik nilai:", error);
+    showToast(error.message || "Gagal mengunduh semua grafik nilai.", "error");
+  } finally {
+    await renderNilaiChart(activeMode);
+    controls.forEach((control, index) => { control.disabled = disabledState[index]; });
+    if (button) {
+      button.disabled = false;
+      button.innerHTML = originalButtonHtml;
+    }
+  }
 }
 
 async function downloadNilaiPDF() {
@@ -14655,10 +14978,12 @@ async function downloadSantriPDFCustom() {
   });
 
   // ==== FUNGSI CEK KETERSEDIAAN RUANG ====
-  function cekRuangTersedia(tinggiTabelEstimasi) {
+  let inventoryY = doc.lastAutoTable.finalY;
+  function pastikanRuangInventaris(tinggiTabelEstimasi) {
     const marginBawah = 50;
-    const posisiSekarang = doc.lastAutoTable.finalY;
-    return (posisiSekarang + tinggiTabelEstimasi + marginBawah) < pageHeight;
+    if (inventoryY + tinggiTabelEstimasi + marginBawah < pageHeight) return;
+    doc.addPage();
+    inventoryY = 40;
   }
 
   // ==== TABEL INVENTARIS UNIT (DENGAN NAMA PENANGGUNG JAWAB) ====
@@ -14683,19 +15008,18 @@ async function downloadSantriPDFCustom() {
         const estimasiTinggiUnit = invData && invData.length > 0 ? 
           (invData.length * 20 + 100) : 50;
 
-        if (!cekRuangTersedia(estimasiTinggiUnit)) {
-          doc.addPage();
-          doc.lastAutoTable.finalY = 40;
-        }
+        pastikanRuangInventaris(estimasiTinggiUnit);
 
         doc.setFont("helvetica", "normal");
         doc.setFontSize(13);
-        doc.text("Daftar Inventaris Kendaraan", 40, doc.lastAutoTable.finalY + 30);
+        const vehicleTitleY = inventoryY + 30;
+        doc.text("Daftar Inventaris Kendaraan", 40, vehicleTitleY);
 
         if (!invData || invData.length === 0) {
           doc.setFont("helvetica", "italic");
           doc.setFontSize(10);
-          doc.text("(Tidak ada inventaris kendaraan untuk unit ini)", 40, doc.lastAutoTable.finalY + 60);
+          doc.text("(Tidak ada inventaris kendaraan untuk unit ini)", 40, vehicleTitleY + 20);
+          inventoryY = vehicleTitleY + 35;
         } else {
           const stambukList = invData
             .filter(r => r.Penanggung_Jawab_Tipe === "santri")
@@ -14728,7 +15052,7 @@ async function downloadSantriPDFCustom() {
           }
 
           doc.autoTable({
-            startY: doc.lastAutoTable.finalY + 40,
+            startY: vehicleTitleY + 10,
             head: [["No", "Jenis", "Merk", "NOPOL", "Keterangan", "STNK", "BPKB", "Penanggung Jawab"]],
             body: invData.map((row, i) => {
               let pjName = "-";
@@ -14787,6 +15111,7 @@ async function downloadSantriPDFCustom() {
               3: { halign: "left" }
             }
           });
+          inventoryY = doc.lastAutoTable.finalY + 30;
         }
       }
     }
@@ -14816,20 +15141,18 @@ async function downloadSantriPDFCustom() {
         const estimasiTinggiHP = hpData && hpData.length > 0 ? 
           (hpData.length * 20 + 100) : 50;
 
-        if (!cekRuangTersedia(estimasiTinggiHP)) {
-          doc.addPage();
-          doc.lastAutoTable.finalY = 40;
-        }
+        pastikanRuangInventaris(estimasiTinggiHP);
 
         doc.setFont("helvetica", "normal");
         doc.setFontSize(13);
-        const hpTitleY = doc.lastAutoTable.finalY + 30;  
+        const hpTitleY = inventoryY + 30;
         doc.text("Daftar Inventaris Handphone", 40, hpTitleY);
 
         if (!hpData || hpData.length === 0) {
           doc.setFont("helvetica", "italic");
           doc.setFontSize(10);
-          doc.text("(Tidak ada inventaris handphone untuk unit ini)", 40, doc.lastAutoTable.finalY + 50);
+          doc.text("(Tidak ada inventaris handphone untuk unit ini)", 40, hpTitleY + 20);
+          inventoryY = hpTitleY + 35;
         } else {
           const stambukList = hpData
             .filter(r => r.penanggung_jawab_tipe === "santri")
@@ -14916,6 +15239,7 @@ async function downloadSantriPDFCustom() {
               4: { halign: "left" }
             }
           });
+          inventoryY = doc.lastAutoTable.finalY + 30;
         }
       }
     }
@@ -19280,7 +19604,7 @@ async function loadSinkronData(page = 1) {
   // 🔍 SEARCH SERVER SIDE
   if (currentSearch) {
     query = query.or(
-      `nama_lengkap.ilike.%${currentSearch}%,himpunan.ilike.%${currentSearch}%,asal_daerah.ilike.%${currentSearch}%`
+      `stambuk.ilike.%${currentSearch}%,nama_lengkap.ilike.%${currentSearch}%,himpunan.ilike.%${currentSearch}%,asal_daerah.ilike.%${currentSearch}%`
     );
   }
 
@@ -19793,6 +20117,583 @@ async function buangCacheShellManual() {
     console.warn("Cache shell tidak bisa dibersihkan:", err);
   }
 }
+
+/* =====================================================
+   ✨ KHARISMA AI — teks, suara, dan jawaban terbatas
+   ===================================================== */
+(() => {
+  const panel = document.getElementById("kharismaAiPanel");
+  const launcher = document.getElementById("kharismaAiLauncher");
+  const messagesEl = document.getElementById("kharismaAiMessages");
+  const form = document.getElementById("kharismaAiForm");
+  const input = document.getElementById("kharismaAiInput");
+  const sendButton = document.getElementById("kharismaAiSend");
+  const micButton = document.getElementById("kharismaAiMic");
+  const clearButton = document.getElementById("kharismaAiClear");
+  const clearDialog = document.getElementById("kharismaAiClearDialog");
+  const clearCancelButton = document.getElementById("kharismaAiClearCancel");
+  const clearConfirmButton = document.getElementById("kharismaAiClearConfirm");
+  const idleMicIcon = micButton.innerHTML;
+  const stopMicIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>';
+  const speechCacheName = "kharisma-ai-speech";
+  const speechCacheStore = "audio";
+  const speechCacheMaxRecords = 40;
+  const speechCacheMaxBytes = 100 * 1024 * 1024;
+  const speechCacheMaxAge = 30 * 24 * 60 * 60 * 1000;
+  const speechModel = "gemini-3.8-flash-tts";
+  const speechVoice = "Charon";
+  const history = [];
+  const panelCloseDelay = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600;
+  let busy = false;
+  let recognition = null;
+  let isListening = false;
+  let voiceQuestionPending = false;
+  let panelCloseTimer = null;
+  let speechCacheDbPromise = null;
+  let speechCacheCleanupPromise = Promise.resolve();
+  let activeCacheUserId = null;
+  let activeAudio = null;
+  let activeAudioUrl = null;
+  let activeAudioButton = null;
+  panel.inert = true;
+
+  function addMessage(role, text, pending = false) {
+    const bubble = document.createElement("div");
+    bubble.className = `kharisma-ai-message ${role}${pending ? " pending" : ""}`;
+    bubble.textContent = text;
+    messagesEl.appendChild(bubble);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return bubble;
+  }
+
+  function removePassphrase(text) {
+    return text.replace(/\bkharisma\s+ai\b[,:;.!?]?\s*/gi, "").trim();
+  }
+
+  function getKharismaAiEndpoint() {
+    if (window.location.protocol === "file:") {
+      throw new Error("Kharisma AI tidak tersedia saat aplikasi dibuka langsung dari file. Jalankan `npm run dev:ai`, lalu buka http://localhost:8765/jindex.html.");
+    }
+    return "/api/kharisma-ai";
+  }
+
+  function openSpeechCache() {
+    if (!window.indexedDB) throw new Error("Cache suara tidak didukung browser ini.");
+    if (!speechCacheDbPromise) {
+      const opening = new Promise((resolve, reject) => {
+        const request = window.indexedDB.open(speechCacheName, 1);
+        request.onupgradeneeded = () => {
+          const database = request.result;
+          if (!database.objectStoreNames.contains(speechCacheStore)) {
+            database.createObjectStore(speechCacheStore, { keyPath: "key" });
+          }
+        };
+        request.onsuccess = () => {
+          request.result.onversionchange = () => request.result.close();
+          resolve(request.result);
+        };
+        request.onerror = () => reject(request.error || new Error("Cache suara gagal dibuka."));
+        request.onblocked = () => reject(new Error("Cache suara sedang digunakan tab lain."));
+      });
+      speechCacheDbPromise = opening.catch(error => {
+        speechCacheDbPromise = null;
+        throw error;
+      });
+    }
+    return speechCacheDbPromise;
+  }
+
+  async function speechCacheKey(userId, text) {
+    const source = `${userId}\u0000${speechModel}\u0000${speechVoice}\u0000${text}`;
+    if (window.crypto?.subtle && window.TextEncoder) {
+      const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
+      return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    }
+    let first = 0x811c9dc5;
+    let second = 0x9e3779b9;
+    for (let index = 0; index < source.length; index += 1) {
+      const code = source.charCodeAt(index);
+      first = Math.imul(first ^ code, 0x01000193);
+      second = Math.imul(second ^ code, 0x85ebca6b);
+    }
+    return `${(first >>> 0).toString(16)}${(second >>> 0).toString(16)}`;
+  }
+
+  async function getCachedSpeech(userId, text) {
+    const key = await speechCacheKey(userId, text);
+    const database = await openSpeechCache();
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction(speechCacheStore, "readwrite");
+      const store = transaction.objectStore(speechCacheStore);
+      const request = store.get(key);
+      request.onsuccess = () => {
+        const record = request.result;
+        const expired = record && Date.now() - record.createdAt > speechCacheMaxAge;
+        if (record && record.userId === userId && record.text === text && !expired &&
+            record.blob instanceof Blob) {
+          resolve(record.blob);
+        } else {
+          if (record && record.userId === userId && (expired || !(record.blob instanceof Blob))) {
+            store.delete(key);
+          }
+          resolve(null);
+        }
+      };
+      request.onerror = () => reject(request.error || new Error("Cache suara gagal dibaca."));
+      transaction.onerror = () => reject(transaction.error || new Error("Cache suara gagal dibaca."));
+    });
+  }
+
+  async function saveSpeechCache(userId, text, blob) {
+    const key = await speechCacheKey(userId, text);
+    const database = await openSpeechCache();
+    await new Promise((resolve, reject) => {
+      const transaction = database.transaction(speechCacheStore, "readwrite");
+      const store = transaction.objectStore(speechCacheStore);
+      store.put({ key, userId, text, blob, createdAt: Date.now() });
+      const request = store.getAll();
+      request.onsuccess = () => {
+        const records = request.result
+          .filter(record => record.userId === userId)
+          .sort((left, right) => right.createdAt - left.createdAt);
+        let keptRecords = 0;
+        let keptBytes = 0;
+        records.forEach(record => {
+          const expired = Date.now() - record.createdAt > speechCacheMaxAge;
+          const exceedsLimit = keptRecords >= speechCacheMaxRecords ||
+            keptBytes + (record.blob?.size || 0) > speechCacheMaxBytes;
+          if (expired || exceedsLimit) {
+            store.delete(record.key);
+          } else {
+            keptRecords += 1;
+            keptBytes += record.blob?.size || 0;
+          }
+        });
+      };
+      request.onerror = () => transaction.abort();
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error || new Error("Cache suara gagal disimpan."));
+      transaction.onabort = () => reject(transaction.error || new Error("Cache suara gagal disimpan."));
+    });
+  }
+
+  async function clearSpeechCacheForUser(userId) {
+    if (!window.indexedDB || !userId) return;
+    const database = await openSpeechCache();
+    await new Promise((resolve, reject) => {
+      const transaction = database.transaction(speechCacheStore, "readwrite");
+      const store = transaction.objectStore(speechCacheStore);
+      const request = store.getAll();
+      request.onsuccess = () => request.result
+        .filter(record => record.userId === userId)
+        .forEach(record => store.delete(record.key));
+      request.onerror = () => transaction.abort();
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error || new Error("Cache suara gagal dibersihkan."));
+      transaction.onabort = () => reject(transaction.error || new Error("Cache suara gagal dibersihkan."));
+    });
+  }
+
+  function speechBlobFromBase64(encodedAudio, mimeType) {
+    const binary = window.atob(encodedAudio);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], { type: mimeType || "audio/wav" });
+  }
+
+  function setSpeechStatus(bubble, message) {
+    let status = bubble.querySelector(".kharisma-ai-voice-status");
+    if (!message) {
+      status?.remove();
+      return;
+    }
+    if (!status) {
+      status = document.createElement("span");
+      status.className = "kharisma-ai-voice-status";
+      bubble.appendChild(status);
+    }
+    status.textContent = message;
+  }
+
+  function setSpeechButtonState(button, state) {
+    const icons = {
+      play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Z" fill="currentColor"/><path d="M16 9a5 5 0 0 1 0 6m2.5-9a9 9 0 0 1 0 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>',
+      loading: '<span class="kharisma-ai-spinner" aria-hidden="true"></span>',
+      pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor"/></svg>',
+      resume: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Z" fill="currentColor"/><path d="M16 9a5 5 0 0 1 0 6m2.5-9a9 9 0 0 1 0 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>'
+    };
+    const labels = {
+      play: "Putar suara jawaban",
+      loading: "Menyiapkan suara",
+      pause: "Jeda suara",
+      resume: "Lanjutkan suara"
+    };
+    button.innerHTML = icons[state];
+    button.setAttribute("aria-label", labels[state]);
+    button.title = labels[state];
+    button.setAttribute("aria-busy", String(state === "loading"));
+  }
+
+  function releaseActiveAudio(audio = activeAudio) {
+    if (!audio || activeAudio !== audio) return;
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+    if (activeAudioUrl) URL.revokeObjectURL(activeAudioUrl);
+    if (activeAudioButton) {
+      activeAudioButton.disabled = false;
+      setSpeechButtonState(activeAudioButton, "play");
+    }
+    activeAudio = null;
+    activeAudioUrl = null;
+    activeAudioButton = null;
+  }
+
+  function stopActiveAudio() {
+    if (activeAudio) releaseActiveAudio(activeAudio);
+  }
+
+  async function fetchSpeechAudio(userId, text, bubble) {
+    let cachedBlob = null;
+    try {
+      cachedBlob = await getCachedSpeech(userId, text);
+    } catch (error) {
+      console.error("Cache suara tidak dapat dibaca:", error);
+      setSpeechStatus(bubble, "Cache suara tidak tersedia; audio akan dibuat ulang.");
+    }
+    if (cachedBlob) {
+      setSpeechStatus(bubble, "Menggunakan audio tersimpan.");
+      return cachedBlob;
+    }
+
+    const { data: { session } = {} } = await supabaseClient.auth.getSession();
+    if (!session?.access_token || session.user?.id !== userId) {
+      throw new Error("Sesi login berubah. Masuk kembali untuk memutar suara.");
+    }
+    const response = await fetch(getKharismaAiEndpoint(), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify({ action: "synthesize_speech", text })
+    });
+    const rawResult = await response.text();
+    let result = {};
+    try {
+      result = rawResult ? JSON.parse(rawResult) : {};
+    } catch {
+      throw new Error(`Layanan suara tidak tersedia (HTTP ${response.status}).`);
+    }
+    if (!response.ok || !result.audio) {
+      throw new Error(result.error || "Suara Gemini tidak tersedia.");
+    }
+    const blob = speechBlobFromBase64(result.audio, result.audio_mime_type);
+    try {
+      await saveSpeechCache(userId, text, blob);
+      setSpeechStatus(bubble, "Audio tersimpan untuk pemutaran berikutnya.");
+    } catch (error) {
+      console.error("Cache suara tidak dapat disimpan:", error);
+      setSpeechStatus(bubble, "Audio berhasil dibuat, tetapi cache browser gagal disimpan.");
+    }
+    return blob;
+  }
+
+  async function playAnswerSpeech(text, userId, button, bubble, preparedBlob = null) {
+    if (button.disabled) return;
+    if (activeAudioButton === button && activeAudio) {
+      if (activeAudio.paused) {
+        try {
+          await activeAudio.play();
+          setSpeechButtonState(button, "pause");
+          setSpeechStatus(bubble, "");
+        } catch (error) {
+          setSpeechStatus(bubble, "Browser tidak dapat melanjutkan pemutaran audio.");
+        }
+      } else {
+        activeAudio.pause();
+        setSpeechButtonState(button, "resume");
+      }
+      return;
+    }
+
+    button.disabled = true;
+    setSpeechButtonState(button, "loading");
+    try {
+      if (activeAudio) stopActiveAudio();
+      const blob = preparedBlob || await fetchSpeechAudio(userId, text, bubble);
+      if (!blob.size) throw new Error("Audio yang diterima kosong.");
+      const audioUrl = URL.createObjectURL(blob);
+      const audio = new Audio(audioUrl);
+      activeAudio = audio;
+      activeAudioUrl = audioUrl;
+      activeAudioButton = button;
+      audio.addEventListener("ended", () => releaseActiveAudio(audio), { once: true });
+      audio.addEventListener("error", () => {
+        setSpeechStatus(bubble, "Audio tidak dapat dibaca browser. Coba putar kembali.");
+        releaseActiveAudio(audio);
+      }, { once: true });
+      await audio.play();
+      setSpeechButtonState(button, "pause");
+      setSpeechStatus(bubble, "");
+    } catch (error) {
+      console.error("Pemutaran suara gagal:", error);
+      if (activeAudioButton === button) releaseActiveAudio(activeAudio);
+      setSpeechStatus(bubble, error.message || "Audio belum dapat diputar. Silakan coba lagi.");
+    } finally {
+      button.disabled = false;
+      if (activeAudioButton !== button) setSpeechButtonState(button, "play");
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+  }
+
+  function renderAnswer(bubble, answer) {
+    bubble.textContent = "";
+    const text = document.createElement("span");
+    text.textContent = answer;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "kharisma-ai-play";
+    setSpeechButtonState(button, "play");
+    button.addEventListener("click", async () => {
+      try {
+        const { data: { session } = {} } = await supabaseClient.auth.getSession();
+        if (!session?.user?.id) throw new Error("Sesi login berakhir. Masuk kembali untuk memutar suara.");
+        await playAnswerSpeech(answer, session.user.id, button, bubble);
+      } catch (error) {
+        console.error("Tidak dapat menyiapkan suara:", error);
+        setSpeechStatus(bubble, error.message || "Suara belum dapat diputar.");
+      }
+    });
+    bubble.append(text, button);
+    return button;
+  }
+
+  function setOpen(open) {
+    if (panelCloseTimer !== null) {
+      window.clearTimeout(panelCloseTimer);
+      panelCloseTimer = null;
+    }
+    if (open) {
+      panel.inert = false;
+      panel.classList.add("is-open");
+      panel.setAttribute("aria-hidden", "false");
+      launcher.setAttribute("aria-expanded", "true");
+      launcher.classList.add("is-hidden");
+      input.focus();
+      return;
+    }
+    if (!panel.classList.contains("is-open")) return;
+    panel.classList.remove("is-open");
+    panel.setAttribute("aria-hidden", "true");
+    panel.inert = true;
+    launcher.setAttribute("aria-expanded", "false");
+    if (isListening) recognition?.stop();
+    stopActiveAudio();
+    panelCloseTimer = window.setTimeout(() => {
+      launcher.classList.remove("is-hidden");
+      panelCloseTimer = null;
+    }, panelCloseDelay);
+  }
+
+  addMessage("assistant", "Assalamu’alaikum! Saya dapat membantu mencari informasi santri, absensi, nilai, dan fitur di Simponi Kharisma.");
+  launcher.addEventListener("click", () => setOpen(!panel.classList.contains("is-open")));
+  document.getElementById("kharismaAiClose").addEventListener("click", () => setOpen(false));
+  window.addEventListener("scroll", (event) => {
+    if (!panel.classList.contains("is-open") || panel.contains(event.target) || clearDialog.open) return;
+    setOpen(false);
+  }, true);
+  clearButton.addEventListener("click", () => {
+    if (busy) return;
+    clearDialog.showModal();
+  });
+  clearCancelButton.addEventListener("click", () => clearDialog.close());
+  clearDialog.addEventListener("click", (event) => {
+    if (event.target === clearDialog) clearDialog.close();
+  });
+  clearConfirmButton.addEventListener("click", () => {
+    if (busy) {
+      clearDialog.close();
+      return;
+    }
+    clearDialog.close();
+    if (isListening) recognition?.stop();
+    stopActiveAudio();
+    input.value = "";
+    history.length = 0;
+    voiceQuestionPending = false;
+    messagesEl.replaceChildren();
+    addMessage("assistant", "Assalamu’alaikum! Percakapan dibersihkan. Silakan mulai pertanyaan baru.");
+  });
+
+  function updateSpeechCacheUser(session, event) {
+    const nextUserId = session?.user?.id || null;
+    if (activeCacheUserId && activeCacheUserId !== nextUserId) {
+      const previousUserId = activeCacheUserId;
+      speechCacheCleanupPromise = clearSpeechCacheForUser(previousUserId);
+      speechCacheCleanupPromise.catch(error => {
+        console.error("Cache suara akun sebelumnya gagal dibersihkan:", error);
+      });
+      stopActiveAudio();
+    }
+    activeCacheUserId = nextUserId;
+    if (event === "SIGNED_OUT" || !nextUserId) stopActiveAudio();
+  }
+
+  window.clearKharismaAiSpeechCache = async () => {
+    const userId = activeCacheUserId;
+    activeCacheUserId = null;
+    stopActiveAudio();
+    if (userId) {
+      speechCacheCleanupPromise = clearSpeechCacheForUser(userId);
+      speechCacheCleanupPromise.catch(error => {
+        console.error("Cache suara akun gagal dibersihkan:", error);
+      });
+    }
+    await speechCacheCleanupPromise;
+  };
+
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    updateSpeechCacheUser(session, event);
+  });
+  supabaseClient.auth.getSession()
+    .then(({ data: { session } = {} }) => updateSpeechCacheUser(session, "INITIAL_SESSION"))
+    .catch(error => console.error("Status sesi cache suara gagal diperiksa:", error));
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    micButton.hidden = true;
+  } else {
+    recognition = new SpeechRecognition();
+    recognition.lang = "id-ID";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onstart = () => {
+      isListening = true;
+      micButton.innerHTML = stopMicIcon;
+      micButton.classList.add("is-listening");
+      micButton.setAttribute("aria-label", "Berhenti merekam");
+      micButton.setAttribute("aria-pressed", "true");
+      micButton.title = "Berhenti merekam";
+    };
+    recognition.onend = () => {
+      isListening = false;
+      micButton.innerHTML = idleMicIcon;
+      micButton.classList.remove("is-listening");
+      micButton.setAttribute("aria-label", "Tanya dengan suara");
+      micButton.setAttribute("aria-pressed", "false");
+      micButton.title = "Tanya dengan suara";
+    };
+    recognition.onerror = () => addMessage("assistant", "Suara tidak berhasil dikenali. Silakan coba lagi atau ketik pertanyaan.");
+    recognition.onresult = (event) => {
+      input.value = event.results?.[0]?.[0]?.transcript?.trim() || "";
+      if (input.value) {
+        voiceQuestionPending = true;
+        form.requestSubmit();
+      }
+    };
+    micButton.addEventListener("click", () => {
+      if (busy) return;
+      try {
+        if (isListening) recognition.stop();
+        else recognition.start();
+      } catch {
+        addMessage("assistant", "Mikrofon belum dapat digunakan. Periksa izin mikrofon browser.");
+      }
+    });
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question || busy) {
+      voiceQuestionPending = false;
+      return;
+    }
+    const shouldSpeakAnswer = voiceQuestionPending;
+    voiceQuestionPending = false;
+
+    input.value = "";
+    busy = true;
+    sendButton.disabled = true;
+    micButton.disabled = true;
+    clearButton.disabled = true;
+    addMessage("user", removePassphrase(question));
+    const pending = addMessage("assistant", "Sedang mencari informasi…", true);
+    history.push({ role: "user", content: question });
+
+    try {
+      const { data: { session } = {} } = await supabaseClient.auth.getSession();
+      if (!session?.access_token) throw new Error("Sesi login berakhir. Silakan masuk kembali.");
+
+      const response = await fetch(getKharismaAiEndpoint(), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify({
+          messages: history.filter((message) => message.role === "user").slice(-2),
+          voice_response: shouldSpeakAnswer
+        })
+      });
+      history[history.length - 1].content = removePassphrase(question);
+      const rawResult = await response.text();
+      let result = {};
+      try {
+        result = rawResult ? JSON.parse(rawResult) : {};
+      } catch {
+        throw new Error(`Layanan AI tidak tersedia (HTTP ${response.status}). Jalankan aplikasi melalui Netlify atau periksa deploy Netlify.`);
+      }
+      if (!response.ok) throw new Error(result.error || "Kharisma AI tidak dapat menjawab saat ini.");
+
+      const answer = String(result.answer || "Maaf, saya belum dapat menemukan jawaban.").slice(0, 3000);
+      pending.classList.remove("pending");
+      const playButton = renderAnswer(pending, answer);
+      history.push({ role: "assistant", content: answer });
+      history.splice(0, Math.max(0, history.length - 8));
+      if (result.audio) {
+        try {
+          const blob = speechBlobFromBase64(result.audio, result.audio_mime_type);
+          try {
+            await saveSpeechCache(session.user.id, answer, blob);
+            setSpeechStatus(pending, "Audio tersimpan untuk pemutaran berikutnya.");
+          } catch (error) {
+            console.error("Cache suara tidak dapat disimpan:", error);
+            setSpeechStatus(pending, "Audio berhasil dibuat, tetapi cache browser gagal disimpan.");
+          }
+          if (shouldSpeakAnswer) {
+            await playAnswerSpeech(answer, session.user.id, playButton, pending, blob);
+          }
+        } catch (error) {
+          console.error("Audio jawaban tidak dapat diproses:", error);
+          setSpeechStatus(pending, "Jawaban teks tersedia, tetapi audio tidak dapat diproses.");
+        }
+      } else if (shouldSpeakAnswer) {
+        setSpeechStatus(pending, result.speech_error || "Suara Gemini tidak tersedia; jawaban tetap ditampilkan sebagai teks.");
+      }
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kendala jaringan. Silakan coba lagi.";
+      pending.textContent = errorMessage;
+      pending.classList.remove("pending");
+      history.pop();
+    } finally {
+      busy = false;
+      sendButton.disabled = false;
+      micButton.disabled = false;
+      clearButton.disabled = false;
+      input.focus();
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
+})();
 
 
 </script>

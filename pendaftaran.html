@@ -4,13 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Formulir Santri Kharisma - Modern</title>
-  <style>
-    #pageStartupLoader { position: fixed; inset: 0; z-index: 20000; display: flex; align-items: center; justify-content: center; gap: 12px; background: #edf2f9; color: #1d4ed8; font: 600 1rem system-ui, sans-serif; }
-    #pageStartupLoader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s ease, visibility .2s ease; }
-    #pageStartupLoader .startup-spinner { width: 24px; height: 24px; border: 3px solid #bfdbfe; border-top-color: #2563eb; border-radius: 50%; animation: startup-spin .8s linear infinite; }
-    @keyframes startup-spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { #pageStartupLoader .startup-spinner { animation: none; } }
-  </style>
   <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1512,10 +1505,6 @@
   <link rel="icon" type="image/png" href="icons/logo.png">
 </head>
 <body>
-<div id="pageStartupLoader" role="status" aria-live="polite">
-  <span class="startup-spinner" aria-hidden="true"></span>
-  <span>Memuat halaman pendaftaran...</span>
-</div>
 <div class="app-container py-4">
   <!-- Back Button -->
   <div class="back-button" onclick="window.location.href='jindex.html'">
@@ -2065,8 +2054,6 @@ document.addEventListener('DOMContentLoaded', async function() {
   } catch (error) {
     console.error('Gagal memuat data pendaftaran:', error);
     showAlert('Gagal memuat data pendaftaran. Silakan muat ulang halaman.', 'error');
-  } finally {
-    document.getElementById('pageStartupLoader')?.classList.add('is-hidden');
   }
   
   // Event listener untuk status - tampilkan/sembunyikan keterangan

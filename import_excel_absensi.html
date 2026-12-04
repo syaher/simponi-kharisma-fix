@@ -82,6 +82,11 @@ button{
   background:#16a34a;
 }
 
+.btn-upload:disabled{
+  opacity:0.45;
+  cursor:not-allowed;
+}
+
 .btn-refresh{
   background:#ea580c;
 }
@@ -370,7 +375,7 @@ Mapping Kolom Excel
 
 </div>
 
-<button class="btn-preview" id="btnPreview">
+<button class="btn-preview" id="btnPreview" disabled>
 Preview Excel
 </button>
 
@@ -405,10 +410,22 @@ Refresh Data
 
 </div>
 
+<div class="card">
+
+<label for="searchStambuk">Cari Stambuk</label>
+
+<input
+  type="search"
+  id="searchStambuk"
+  placeholder="Masukkan Stambuk untuk mencari..."
+>
+
+</div>
+
 <div class="table-card">
 
 <h2 style="margin-bottom:15px;">
-Preview Excel
+Preview Excel - Data Baru
 </h2>
 
 <div class="table-wrapper">
@@ -417,7 +434,6 @@ Preview Excel
 
 <thead>
 <tr>
-<th>Status</th>
 <th>Stambuk</th>
 <th>Sakit</th>
 <th>Izin</th>
@@ -425,7 +441,7 @@ Preview Excel
 </tr>
 </thead>
 
-<tbody id="previewBody"></tbody>
+<tbody id="previewNewBody"></tbody>
 
 </table>
 
@@ -433,13 +449,54 @@ Preview Excel
 
 <div class="pagination">
 
-<button id="prevPage">
+<button id="prevNewPage" disabled>
 Prev
 </button>
 
-<span id="pageInfo"></span>
+<span id="newPageInfo"></span>
 
-<button id="nextPage">
+<button id="nextNewPage" disabled>
+Next
+</button>
+
+</div>
+
+</div>
+
+<div class="table-card">
+
+<h2 style="margin-bottom:15px;">
+Preview Excel - Sudah Ada
+</h2>
+
+<div class="table-wrapper">
+
+<table>
+
+<thead>
+<tr>
+<th>Stambuk</th>
+<th>Sakit</th>
+<th>Izin</th>
+<th>Tanpa Izin</th>
+</tr>
+</thead>
+
+<tbody id="previewExistingBody"></tbody>
+
+</table>
+
+</div>
+
+<div class="pagination">
+
+<button id="prevExistingPage" disabled>
+Prev
+</button>
+
+<span id="existingPageInfo"></span>
+
+<button id="nextExistingPage" disabled>
 Next
 </button>
 
@@ -532,9 +589,12 @@ let allExcelRows = [];
 
 let previewData = [];
 let uploadData = [];
+let existingPreviewData = [];
 let existingData = [];
+let supabaseLoaded = false;
 
-let currentPage = 1;
+let currentNewPage = 1;
+let currentExistingPage = 1;
 const perPage = 20;
 
 let supabasePage = 1;
@@ -580,7 +640,28 @@ function setStatus(text){
 
 async function loadSupabaseData(){
 
-  setStatus('Mengambil data Supabase...');
+  supabaseLoaded = false;
+
+  document.getElementById('btnPreview').disabled = true;
+  document.getElementById('btnUpload').disabled = true;
+  document.getElementById('btnRefresh').disabled = true;
+  document.getElementById('bulan').disabled = true;
+
+  previewData = [];
+  uploadData = [];
+  existingPreviewData = [];
+  currentNewPage = 1;
+  currentExistingPage = 1;
+  existingData = [];
+  supabasePage = 1;
+
+  renderPreview();
+  renderSupabaseTable();
+
+  const bulan =
+    document.getElementById('bulan').value;
+
+  setStatus(`Mengambil data Supabase bulan ${bulan}...`);
 
   let allData = [];
   let from = 0;
@@ -590,13 +671,19 @@ async function loadSupabaseData(){
 
     const { data, error } = await supabaseClient
       .from('absensi1')
-      .select('*')
+      .select('id, stambuk, bulan, sakit, izin, tanpa_izin')
+      .eq('bulan', bulan)
       .range(from, from + limit - 1)
       .order('id', { ascending:false });
 
     if(error){
 
       console.error(error);
+
+      document.getElementById('btnRefresh').disabled = false;
+      document.getElementById('bulan').disabled = false;
+
+      setStatus(`Gagal memuat data Supabase bulan ${bulan}`);
 
       alert(error.message);
 
@@ -623,14 +710,27 @@ async function loadSupabaseData(){
   }
 
   existingData = allData;
+  supabaseLoaded = true;
 
   supabasePage = 1;
 
   renderSupabaseTable();
 
+  document.getElementById('btnRefresh').disabled = false;
+  document.getElementById('bulan').disabled = false;
+
+  document.getElementById('btnPreview').disabled =
+    excelRows.length <= 1;
+
   setStatus(
-    `Data Supabase berhasil dimuat (${existingData.length})`
+    `Data Supabase bulan ${bulan} berhasil dimuat (${existingData.length})`
   );
+
+  if(excelRows.length > 1){
+
+    await previewExcel();
+
+  }
 
 }
 
@@ -647,6 +747,9 @@ function renderSupabaseTable(){
 
   tbody.innerHTML = '';
 
+  const filteredData =
+    filterByStambuk(existingData);
+
   const start =
     (supabasePage - 1) * supabasePerPage;
 
@@ -654,7 +757,17 @@ function renderSupabaseTable(){
     start + supabasePerPage;
 
   const paginated =
-    existingData.slice(start,end);
+    filteredData.slice(start,end);
+
+  if(paginated.length === 0){
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5">Tidak ada data yang cocok</td>
+      </tr>
+    `;
+
+  }
 
   paginated.forEach(item => {
 
@@ -673,10 +786,37 @@ function renderSupabaseTable(){
   });
 
   const totalPage =
-    Math.ceil(existingData.length / supabasePerPage);
+    Math.ceil(filteredData.length / supabasePerPage);
 
   document.getElementById('supabasePageInfo').innerHTML =
     `Halaman ${supabasePage} / ${totalPage || 1}`;
+
+  document.getElementById('prevSupabase').disabled =
+    supabasePage <= 1;
+
+  document.getElementById('nextSupabase').disabled =
+    supabasePage >= totalPage;
+
+}
+
+function filterByStambuk(data){
+
+  const searchTerm =
+    document.getElementById('searchStambuk').value
+    .trim()
+    .toLowerCase();
+
+  if(!searchTerm){
+
+    return data;
+
+  }
+
+  return data.filter(item =>
+    String(item.stambuk)
+    .toLowerCase()
+    .includes(searchTerm)
+  );
 
 }
 
@@ -703,7 +843,10 @@ document
 .addEventListener('click', function(){
 
   const totalPage =
-    Math.ceil(existingData.length / supabasePerPage);
+    Math.ceil(
+      filterByStambuk(existingData).length /
+      supabasePerPage
+    );
 
   if(supabasePage < totalPage){
 
@@ -734,7 +877,20 @@ document
     `Membaca ${files.length} file Excel...`
   );
 
+  document.getElementById('btnPreview').disabled = true;
+  document.getElementById('btnUpload').disabled = true;
+
   allExcelRows = [];
+  excelRows = [];
+  previewData = [];
+  uploadData = [];
+  existingPreviewData = [];
+  currentNewPage = 1;
+  currentExistingPage = 1;
+  renderPreview();
+
+  let sheetsRead = 0;
+  let sheetsSkipped = 0;
 
   for(const file of files){
 
@@ -746,110 +902,114 @@ document
         type:'array'
       });
 
-      const sheetName =
-        workbook.SheetNames[0];
+      for(const sheetName of workbook.SheetNames){
 
-      const worksheet =
-        workbook.Sheets[sheetName];
+        const worksheet =
+          workbook.Sheets[sheetName];
 
-      // =============================
-      // HANDLE MERGED CELL
-      // =============================
+        // =============================
+        // HANDLE MERGED CELL
+        // =============================
 
-      const merges =
-        worksheet['!merges'] || [];
+        const merges =
+          worksheet['!merges'] || [];
 
-      merges.forEach(range => {
+        merges.forEach(range => {
 
-        const startCell =
-          XLSX.utils.encode_cell({
-            r: range.s.r,
-            c: range.s.c
-          });
+          const startCell =
+            XLSX.utils.encode_cell({
+              r: range.s.r,
+              c: range.s.c
+            });
 
-        const value =
-          worksheet[startCell]?.v;
+          const value =
+            worksheet[startCell]?.v;
 
-        for(let R = range.s.r; R <= range.e.r; ++R){
+          for(let R = range.s.r; R <= range.e.r; ++R){
 
-          for(let C = range.s.c; C <= range.e.c; ++C){
+            for(let C = range.s.c; C <= range.e.c; ++C){
 
-            const cell =
-              XLSX.utils.encode_cell({
-                r:R,
-                c:C
-              });
+              const cell =
+                XLSX.utils.encode_cell({
+                  r:R,
+                  c:C
+                });
 
-            if(!worksheet[cell]){
+              if(!worksheet[cell]){
 
-              worksheet[cell] = {
-                t:'s',
-                v:value
-              };
+                worksheet[cell] = {
+                  t:'s',
+                  v:value
+                };
+
+              }
 
             }
 
           }
 
+        });
+
+        const rows =
+          XLSX.utils.sheet_to_json(
+            worksheet,
+            {
+              header:1,
+              defval:''
+            }
+          );
+
+        // =============================
+        // AUTO DETECT HEADER
+        // =============================
+
+        const headerIndex =
+          rows.findIndex(row =>
+
+            row.some(cell =>
+
+              String(cell)
+              .toLowerCase()
+              .includes('stambuk')
+
+            )
+
+          );
+
+        if(headerIndex === -1){
+
+          console.warn(
+            `Header tidak ditemukan: ${file.name} - ${sheetName}`
+          );
+
+          sheetsSkipped++;
+          continue;
+
         }
 
-      });
+        const header =
+          rows[headerIndex];
 
-      const rows =
-        XLSX.utils.sheet_to_json(
-          worksheet,
-          {
-            header:1,
-            defval:''
-          }
+        // simpan header sekali
+        if(allExcelRows.length === 0){
+
+          allExcelRows.push(header);
+
+        }
+
+        const dataRows =
+          rows.slice(headerIndex + 1);
+
+        allExcelRows =
+          allExcelRows.concat(dataRows);
+
+        sheetsRead++;
+
+        setStatus(
+          `Sheet ${sheetName} dari ${file.name} berhasil dibaca`
         );
-
-      // =============================
-      // AUTO DETECT HEADER
-      // =============================
-
-      const headerIndex =
-        rows.findIndex(row =>
-
-          row.some(cell =>
-
-            String(cell)
-            .toLowerCase()
-            .includes('stambuk')
-
-          )
-
-        );
-
-      if(headerIndex === -1){
-
-        console.warn(
-          `Header tidak ditemukan: ${file.name}`
-        );
-
-        continue;
 
       }
-
-      const header =
-        rows[headerIndex];
-
-      // simpan header sekali
-      if(allExcelRows.length === 0){
-
-        allExcelRows.push(header);
-
-      }
-
-      const dataRows =
-        rows.slice(headerIndex + 1);
-
-      allExcelRows =
-        allExcelRows.concat(dataRows);
-
-      setStatus(
-        `File ${file.name} berhasil dibaca`
-      );
 
     }catch(err){
 
@@ -867,8 +1027,14 @@ document
 
   generateColumnOptions();
 
+  document.getElementById('btnPreview').disabled =
+    !supabaseLoaded || excelRows.length <= 1;
+
   setStatus(
-    `${files.length} file berhasil dibaca`
+    `${sheetsRead} sheet berhasil dibaca dari ${files.length} file` +
+    (sheetsSkipped > 0
+      ? ` (${sheetsSkipped} sheet tanpa header Stambuk dilewati)`
+      : '')
   );
 
 });
@@ -909,23 +1075,27 @@ function generateColumnOptions(){
 
     header.forEach((col,index) => {
 
-      select.innerHTML += `
-        <option value="${index}">
-          ${index} - ${col}
-        </option>
-      `;
+      select.add(
+        new Option(
+          `${index} - ${col}`,
+          index
+        )
+      );
 
-      if(
+    });
+
+    const matchingIndex =
+      header.findIndex(col =>
         String(col)
         .toLowerCase()
         .includes(item.keyword)
-      ){
+      );
 
-        select.value = index;
+    if(matchingIndex !== -1){
 
-      }
+      select.value = matchingIndex;
 
-    });
+    }
 
   });
 
@@ -936,6 +1106,24 @@ function generateColumnOptions(){
 // =============================
 
 async function previewExcel(){
+
+  if(!supabaseLoaded){
+
+    setStatus('Data Supabase masih dimuat. Tunggu sebelum membuat preview.');
+
+    return;
+
+  }
+
+  if(excelRows.length <= 1){
+
+    setStatus('Pilih dan baca file Excel terlebih dahulu.');
+
+    return;
+
+  }
+
+  document.getElementById('btnUpload').disabled = true;
 
   setStatus('Membuat preview...');
 
@@ -967,9 +1155,19 @@ async function previewExcel(){
 
   previewData = [];
   uploadData = [];
+  existingPreviewData = [];
+  currentNewPage = 1;
+  currentExistingPage = 1;
 
   const excelDuplicateSet =
     new Set();
+
+  const existingKeySet =
+    new Set(
+      existingData.map(item =>
+        `${item.stambuk}_${item.bulan}`
+      )
+    );
 
   dataRows.forEach(row => {
 
@@ -1009,12 +1207,7 @@ async function previewExcel(){
 
     // duplicate supabase
     const exists =
-      existingData.find(item =>
-
-        item.stambuk === stambuk &&
-        item.bulan === bulan
-
-      );
+      existingKeySet.has(duplicateKey);
 
     const item = {
       stambuk,
@@ -1022,7 +1215,7 @@ async function previewExcel(){
       sakit,
       izin,
       tanpa_izin,
-      exists:!!exists
+      exists
     };
 
     previewData.push(item);
@@ -1031,17 +1224,18 @@ async function previewExcel(){
 
       uploadData.push(item);
 
+    }else{
+
+      existingPreviewData.push(item);
+
     }
 
   });
 
-  currentPage = 1;
-
   renderPreview();
 
-  document
-  .getElementById('btnUpload')
-  .disabled = false;
+  document.getElementById('btnUpload').disabled =
+    uploadData.length === 0;
 
   setStatus(
     `Preview selesai (${previewData.length} data)`
@@ -1055,46 +1249,32 @@ async function previewExcel(){
 
 function renderPreview(){
 
-  const tbody =
-    document.getElementById('previewBody');
+  const searchTerm =
+    document.getElementById('searchStambuk').value.trim();
 
-  tbody.innerHTML = '';
+  renderPreviewTable(
+    filterByStambuk(uploadData),
+    'previewNewBody',
+    currentNewPage,
+    'newPageInfo',
+    'prevNewPage',
+    'nextNewPage',
+    searchTerm
+      ? 'Tidak ditemukan data baru untuk Stambuk tersebut'
+      : 'Tidak ada data baru'
+  );
 
-  const start =
-    (currentPage - 1) * perPage;
-
-  const end =
-    start + perPage;
-
-  const paginated =
-    previewData.slice(start,end);
-
-  paginated.forEach(item => {
-
-    tbody.innerHTML += `
-      <tr class="${
-        item.exists
-        ? 'row-ada'
-        : 'row-baru'
-      }">
-
-        <td>
-          ${
-            item.exists
-            ? '<span class="status-ada">SUDAH ADA</span>'
-            : '<span class="status-baru">BARU</span>'
-          }
-        </td>
-
-        <td>${item.stambuk}</td>
-        <td>${item.sakit}</td>
-        <td>${item.izin}</td>
-        <td>${item.tanpa_izin}</td>
-
-      </tr>
-    `;
-
-  });
+  renderPreviewTable(
+    filterByStambuk(existingPreviewData),
+    'previewExistingBody',
+    currentExistingPage,
+    'existingPageInfo',
+    'prevExistingPage',
+    'nextExistingPage',
+    searchTerm
+      ? 'Tidak ditemukan data yang sudah ada untuk Stambuk tersebut'
+      : 'Tidak ada data yang sudah ada'
+  );
 
   document.getElementById('totalExcel').innerHTML =
     previewData.length;
@@ -1103,13 +1283,65 @@ function renderPreview(){
     uploadData.length;
 
   document.getElementById('dataSudahAda').innerHTML =
-    previewData.length - uploadData.length;
+    existingPreviewData.length;
+
+}
+
+function renderPreviewTable(
+  data,
+  tbodyId,
+  page,
+  pageInfoId,
+  prevButtonId,
+  nextButtonId,
+  emptyMessage
+){
+
+  const tbody =
+    document.getElementById(tbodyId);
+
+  tbody.innerHTML = '';
 
   const totalPage =
-    Math.ceil(previewData.length / perPage);
+    Math.ceil(data.length / perPage);
 
-  document.getElementById('pageInfo').innerHTML =
-    `Halaman ${currentPage} / ${totalPage || 1}`;
+  const paginated =
+    data.slice(
+      (page - 1) * perPage,
+      page * perPage
+    );
+
+  if(paginated.length === 0){
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="4">${emptyMessage}</td>
+      </tr>
+    `;
+
+  }
+
+  paginated.forEach(item => {
+
+    tbody.innerHTML += `
+      <tr class="${item.exists ? 'row-ada' : 'row-baru'}">
+        <td>${item.stambuk}</td>
+        <td>${item.sakit}</td>
+        <td>${item.izin}</td>
+        <td>${item.tanpa_izin}</td>
+      </tr>
+    `;
+
+  });
+
+  document.getElementById(pageInfoId).innerHTML =
+    `Halaman ${page} / ${totalPage || 1}`;
+
+  document.getElementById(prevButtonId).disabled =
+    page <= 1;
+
+  document.getElementById(nextButtonId).disabled =
+    page >= totalPage;
 
 }
 
@@ -1118,12 +1350,12 @@ function renderPreview(){
 // =============================
 
 document
-.getElementById('prevPage')
+.getElementById('prevNewPage')
 .addEventListener('click', function(){
 
-  if(currentPage > 1){
+  if(currentNewPage > 1){
 
-    currentPage--;
+    currentNewPage--;
 
     renderPreview();
 
@@ -1132,15 +1364,52 @@ document
 });
 
 document
-.getElementById('nextPage')
+.getElementById('nextNewPage')
 .addEventListener('click', function(){
 
   const totalPage =
-    Math.ceil(previewData.length / perPage);
+    Math.ceil(
+      filterByStambuk(uploadData).length /
+      perPage
+    );
 
-  if(currentPage < totalPage){
+  if(currentNewPage < totalPage){
 
-    currentPage++;
+    currentNewPage++;
+
+    renderPreview();
+
+  }
+
+});
+
+document
+.getElementById('prevExistingPage')
+.addEventListener('click', function(){
+
+  if(currentExistingPage > 1){
+
+    currentExistingPage--;
+
+    renderPreview();
+
+  }
+
+});
+
+document
+.getElementById('nextExistingPage')
+.addEventListener('click', function(){
+
+  const totalPage =
+    Math.ceil(
+      filterByStambuk(existingPreviewData).length /
+      perPage
+    );
+
+  if(currentExistingPage < totalPage){
+
+    currentExistingPage++;
 
     renderPreview();
 
@@ -1242,6 +1511,23 @@ document
 document
 .getElementById('btnRefresh')
 .addEventListener('click', loadSupabaseData);
+
+document
+.getElementById('searchStambuk')
+.addEventListener('input', function(){
+
+  currentNewPage = 1;
+  currentExistingPage = 1;
+  supabasePage = 1;
+
+  renderPreview();
+  renderSupabaseTable();
+
+});
+
+document
+.getElementById('bulan')
+.addEventListener('change', loadSupabaseData);
 
 </script>
 

@@ -6,7 +6,7 @@
    dan memakai salinan cache hanya saat offline.
    ===================================================== */
 
-const VERSION = "v36";
+const VERSION = "v87";
 const CACHE_NAME = `kharisma-cache-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
 
@@ -19,6 +19,8 @@ const FILES_TO_CACHE = [
   "/import_excel_absensi.html",
   "/import_excel_nilai.html",
   "/ubk-ubq.html",
+  "/muhafadhoh.html",
+  "/grafik-muhafadhoh.html",
   "/kitab.html",
   "/alumni.html",
   OFFLINE_URL,
