@@ -6,7 +6,7 @@
    dan memakai salinan cache hanya saat offline.
    ===================================================== */
 
-const VERSION = "v90";
+const VERSION = "v91";
 const CACHE_NAME = `kharisma-cache-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
 
